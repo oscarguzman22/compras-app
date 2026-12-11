@@ -1,0 +1,2405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Compras • Inventario, Súper & Estadísticas</title>
+  <meta name="claude:search" content="App de lista de compras en español con tres vistas: inventario en casa, lista del súper con carrito y estadísticas de gastos. Se marcan productos faltantes, se pasan al carrito, se registran facturas por tienda y segmento. Diseño oscuro azul neón, estilo app móvil; similar a una lista de supermercado o rastreador de gastos.">
+  <script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,600,1,0" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            /* Negro profundo con subtono azul eléctrico vivo (nada de gris opaco) */
+            voidBlack: '#02050E',
+            deepSurface: '#050B1C',
+            deepCard: '#08122B',
+            deepElevated: '#0C1A3D',
+            deepBorder: '#162F6B',
+            /* Botones oscuros Navy para lectura perfecta */
+            navyBtn: '#0A1E54',
+            navyBtnHover: '#102C78',
+            navyMuted: '#07153D',
+            /* Azul Láser intenso encendido */
+            laserBlue: '#007BFF',
+            laserElectric: '#2B95FF',
+            laserGlow: '#66B2FF',
+            /* Violeta eléctrico */
+            neonViolet: '#9D4EDD',
+            /* Dorado intenso vibrante */
+            goldIntense: '#FFB800',
+            goldBright: '#FFD43B',
+            /* Esmeralda neón encendido */
+            emeraldNavy: '#052E24',
+            emeraldNeon: '#00E676',
+            emeraldBright: '#33EB91',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #02050E;
+      color: #FFFFFF;
+      overscroll-behavior-y: contain;
+    }
+    @keyframes pulse-laser {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.8), 0 0 22px rgba(0, 123, 255, 0.7);
+      }
+      50% {
+        box-shadow: 0 0 0 15px rgba(0, 123, 255, 0), 0 0 32px rgba(0, 123, 255, 0.95);
+      }
+    }
+    .mic-listening {
+      animation: pulse-laser 1.4s infinite;
+    }
+    /* Borde Azul Láser vivo sobre botones Navy oscuros */
+    .laser-outline {
+      border: 1.5px solid #007BFF;
+      box-shadow: 0 0 16px rgba(0, 123, 255, 0.55), inset 0 1px 0 rgba(102, 178, 255, 0.35);
+    }
+    .laser-outline-subtle {
+      border: 1px solid rgba(0, 123, 255, 0.55);
+      box-shadow: 0 0 12px rgba(0, 123, 255, 0.25);
+    }
+    /* Borde y brillo Dorado Intenso */
+    .gold-outline {
+      border: 1.5px solid #FFB800;
+      box-shadow: 0 0 16px rgba(255, 184, 0, 0.38), inset 0 1px 0 rgba(255, 212, 59, 0.3);
+    }
+    /* Borde y brillo Esmeralda Neón */
+    .emerald-outline {
+      border: 1.5px solid #00E676;
+      box-shadow: 0 0 16px rgba(0, 230, 118, 0.45), inset 0 1px 0 rgba(51, 235, 145, 0.3);
+    }
+    /* Brillo encendido para carretilla / check activo */
+    .icon-glow-gold {
+      box-shadow: 0 0 14px rgba(255, 184, 0, 0.75);
+    }
+    .icon-glow-emerald {
+      box-shadow: 0 0 14px rgba(0, 230, 118, 0.75);
+    }
+    .icon-glow-laser {
+      box-shadow: 0 0 14px rgba(0, 123, 255, 0.75);
+    }
+    #bgAurora { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+    #bgAurora span { position: absolute; border-radius: 50%; will-change: transform; }
+    #bgAurora .b1 { width: 90vmax; height: 90vmax; left: -35vmax; top: -40vmax; opacity: .34;
+      background: radial-gradient(circle, var(--bg-a, #1E8CFF) 0%, transparent 66%); animation: drift1 24s ease-in-out infinite alternate; }
+    #bgAurora .b2 { width: 85vmax; height: 85vmax; right: -40vmax; bottom: -40vmax; opacity: .32;
+      background: radial-gradient(circle, var(--bg-b, #FF2D55) 0%, transparent 66%); animation: drift2 30s ease-in-out infinite alternate; }
+    #bgAurora .b3 { width: 60vmax; height: 60vmax; left: 30vw; top: 35vh; opacity: .28;
+      background: radial-gradient(circle, #7A33FF 0%, transparent 66%); animation: drift3 36s ease-in-out infinite alternate; }
+    #bgAurora .grid { inset: 0; width: auto; height: auto; border-radius: 0; opacity: .5;
+      background-image: linear-gradient(rgba(102,178,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(102,178,255,.045) 1px, transparent 1px);
+      background-size: 44px 44px; -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 0%, transparent 75%); mask-image: radial-gradient(ellipse at 50% 30%, #000 0%, transparent 75%); }
+    @keyframes drift1 { from { transform: translate(0,0) scale(1); } to { transform: translate(14vw,10vh) scale(1.15); } }
+    @keyframes drift2 { from { transform: translate(0,0) scale(1.1); } to { transform: translate(-12vw,-12vh) scale(.95); } }
+    @keyframes drift3 { from { transform: translate(-10vw,6vh) scale(.9); } to { transform: translate(10vw,-8vh) scale(1.2); } }
+    @media (prefers-reduced-motion: reduce) { #bgAurora span { animation: none !important; } }
+    .acc-active {
+      background: color-mix(in srgb, var(--acc) 30%, #07153D);
+      color: #fff;
+      border: 1.5px solid var(--acc);
+      box-shadow: 0 0 14px color-mix(in srgb, var(--acc) 70%, transparent);
+    }
+    .acc-idle {
+      border: 1.5px solid transparent;
+      color: color-mix(in srgb, var(--acc) 92%, #ffffff);
+    }
+    .item-card {
+      transition: transform 0.16s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .item-card:active {
+      transform: scale(0.985);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-laserBlue selection:text-white">
+  <div id="bgAurora" aria-hidden="true"><span class="grid"></span><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+
+  <!-- TOP APP BAR -->
+  <header class="sticky top-0 z-30 bg-voidBlack/90 backdrop-blur-xl border-b border-laserBlue/35 shadow-[0_6px_28px_rgba(0,123,255,0.16)]">
+    <div class="max-w-2xl mx-auto px-4 pt-3.5 pb-3">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-laserBlue text-white icon-glow-laser flex items-center justify-center">
+            <span class="material-symbols-rounded text-2xl font-bold" id="headerIcon">shopping_cart</span>
+          </div>
+          <div>
+            <h1 class="text-lg font-extrabold tracking-tight leading-tight text-white" id="headerTitle">Lista del Súper</h1>
+            <p class="text-xs font-semibold text-laserGlow" id="pendingCountHeader">PriceSmart • 15 pendientes</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Botón oscuro Navy con borde Azul Láser encendido -->
+          <button onclick="openAddModal()" class="flex items-center gap-1.5 bg-navyBtn hover:bg-navyBtnHover text-white font-bold text-xs px-4 py-2.5 rounded-full laser-outline transition active:scale-95">
+            <span class="material-symbols-rounded text-base text-laserElectric font-bold">add</span>
+            <span>Nuevo</span>
+          </button>
+          <button onclick="openMenuModal()" title="Opciones y respaldo" class="w-10 h-10 rounded-full bg-deepCard hover:bg-navyBtn border border-laserBlue/45 text-white flex items-center justify-center transition">
+            <span class="material-symbols-rounded text-xl text-laserGlow">more_vert</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MAIN WORKFLOW TABS -->
+      <div class="grid grid-cols-3 bg-deepSurface p-1 rounded-2xl border border-deepBorder mb-3 gap-1">
+        <button onclick="setView('home')" id="view-home" class="py-2 px-1.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1">
+          <span class="material-symbols-rounded text-base">home</span>
+          <span class="truncate">En Casa</span>
+        </button>
+        <button onclick="setView('shop')" id="view-shop" class="py-2 px-1.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1">
+          <span class="material-symbols-rounded text-base">shopping_cart</span>
+          <span class="truncate">Lista Súper</span>
+          <span id="badge-view-shop" class="text-[11px] px-1.5 py-0.5 rounded-full shrink-0">59</span>
+        </button>
+        <button onclick="setView('invoices')" id="view-invoices" class="py-2 px-1.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1">
+          <span class="material-symbols-rounded text-base">bar_chart</span>
+          <span class="truncate">Gastos</span>
+          <span id="badge-view-invoices" class="text-[11px] px-1.5 py-0.5 rounded-full shrink-0">0</span>
+        </button>
+      </div>
+
+      <!-- STORE & FILTER CONTROLS -->
+      <div id="catalogControls">
+        <div class="grid grid-cols-3 bg-deepSurface p-1 rounded-2xl border border-deepBorder mb-2.5 gap-1">
+          <button onclick="setStore('pricesmart')" id="store-pricesmart" class="py-1.5 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <span class="truncate">PriceSmart</span>
+            <span id="badge-store-pricesmart" class="text-[11px] px-1.5 py-0.5 rounded-full shrink-0">15</span>
+          </button>
+          <button onclick="setStore('selectos')" id="store-selectos" class="py-1.5 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <span class="truncate">Selectos</span>
+            <span id="badge-store-selectos" class="text-[11px] px-1.5 py-0.5 rounded-full shrink-0">23</span>
+          </button>
+          <button onclick="setStore('mercados')" id="store-mercados" class="py-1.5 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <span class="truncate">Mercados</span>
+            <span id="badge-store-mercados" class="text-[11px] px-1.5 py-0.5 rounded-full shrink-0">21</span>
+          </button>
+        </div>
+
+        <div class="relative mb-2.5">
+          <span class="material-symbols-rounded absolute left-3.5 top-1/2 -translate-y-1/2 text-laserElectric text-xl">search</span>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Buscar artículo..."
+            oninput="renderList()"
+            class="w-full bg-deepCard text-white placeholder-blue-200/45 text-sm font-medium pl-10 pr-9 py-2 rounded-2xl border border-deepBorder focus:outline-none focus:border-laserBlue focus:shadow-[0_0_14px_rgba(0,123,255,0.35)] transition"
+          />
+          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-blue-200/70 hover:text-white">
+            <span class="material-symbols-rounded text-lg">close</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-4 bg-deepSurface p-1 rounded-full border border-deepBorder gap-0.5">
+          <button onclick="setFilter('all')" id="tab-all" class="py-1.5 px-2 rounded-full text-xs font-bold transition">
+            Todos
+          </button>
+          <button onclick="setFilter('oscar')" id="tab-oscar" class="py-1.5 px-2 rounded-full text-xs font-bold transition">
+            Oscar
+          </button>
+          <button onclick="setFilter('casa')" id="tab-casa" class="py-1.5 px-2 rounded-full text-xs font-bold transition">
+            Casa
+          </button>
+          <button onclick="setFilter('miguel')" id="tab-miguel" class="py-1.5 px-2 rounded-full text-xs font-bold transition">
+            Miguel
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 pt-4 pb-44 space-y-5">
+
+    <!-- VOICE FEEDBACK BANNER -->
+    <div id="voiceBanner" class="hidden bg-deepCard rounded-3xl p-4 laser-outline">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-laserBlue text-white icon-glow-laser flex items-center justify-center shrink-0">
+            <span class="material-symbols-rounded text-xl font-bold">graphic_eq</span>
+          </div>
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-laserElectric" id="voiceStatusTitle">Escuchando...</p>
+            <p class="text-sm text-white font-semibold mt-0.5" id="voiceTranscript">Di: "Falta atún", "Marca arroz" o "Ver gastos"</p>
+          </div>
+        </div>
+        <button onclick="stopVoice()" class="text-blue-200/70 hover:text-white p-1">
+          <span class="material-symbols-rounded text-lg">close</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 1: INVENTARIO EN CASA ==================== -->
+    <div id="homeViewContainer" class="hidden space-y-4">
+      <div class="bg-deepCard border border-laserBlue/40 rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-[0_4px_20px_rgba(0,123,255,0.12)]">
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-rounded text-goldIntense text-xl drop-shadow-[0_0_8px_rgba(255,184,0,0.6)]">fact_check</span>
+          <p class="text-xs text-blue-100/85 font-medium leading-snug">
+            Marca lo que <strong class="text-goldBright">falta en casa</strong>. Todo lo marcado pasa directo a tu <strong class="text-white">Lista de Súper</strong>.
+          </p>
+        </div>
+        <button onclick="toggleOnlyMissingFilter()" id="onlyMissingBtn" class="shrink-0 px-3 py-1.5 rounded-xl bg-navyBtn border border-laserBlue/50 text-[11px] font-bold text-white hover:border-laserElectric transition">
+          Ver faltantes
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-laserGlow flex items-center gap-1.5">
+          <span class="material-symbols-rounded text-base text-laserElectric">inventory_2</span>
+          <span>Catálogo Maestro</span>
+        </h2>
+        <div class="flex items-center gap-2">
+          <button onclick="clearAllMissingStore()" class="text-[11px] font-bold text-blue-200/70 hover:text-laserElectric transition">
+            Todo en casa
+          </button>
+          <span class="text-xs font-bold bg-navyBtn border border-laserBlue text-white px-3 py-0.5 rounded-full" id="homeCatalogCount">0</span>
+        </div>
+      </div>
+
+      <div id="homeCatalogList" class="space-y-2.5"></div>
+    </div>
+
+    <!-- ==================== VIEW 2: LISTA DE SÚPER & CARRITO ==================== -->
+    <div id="shopViewContainer" class="space-y-6">
+      <section>
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-laserGlow flex items-center gap-1.5">
+            <span class="material-symbols-rounded text-base text-laserElectric">checklist</span>
+            <span>Por comprar en tienda</span>
+          </h2>
+          <span class="text-xs font-bold bg-navyBtn border border-laserBlue text-white px-3 py-0.5 rounded-full" id="pendingBadge">0</span>
+        </div>
+        <div id="pendingList" class="space-y-2.5"></div>
+      </section>
+
+      <section id="cartSection" class="hidden pt-2 border-t border-deepBorder">
+        <div class="flex items-center justify-between mb-3 px-1 gap-2">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-emeraldNeon flex items-center gap-1.5">
+            <span class="material-symbols-rounded text-base text-emeraldNeon">shopping_cart_checkout</span>
+            <span>En el carrito (<span id="cartItemCount">0</span>)</span>
+          </h2>
+          <div class="flex items-center gap-3">
+            <button onclick="uncheckAllStore()" class="text-xs font-bold text-laserElectric hover:underline">
+              Devolver a lista
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-3 bg-deepCard border border-emeraldNeon/60 rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-[0_4px_22px_rgba(0,230,118,0.14)]">
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-emeraldNeon">Listo para pagar en caja</p>
+            <p class="text-xs text-blue-100/80 font-medium mt-0.5">Guarda la cuenta y regresa los ítems a "En Casa"</p>
+          </div>
+          <button onclick="openCheckoutModal()" class="shrink-0 bg-emeraldNavy hover:bg-emerald-900/90 text-white emerald-outline font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition active:scale-95">
+            <span class="material-symbols-rounded text-base text-emeraldNeon font-bold">receipt_long</span>
+            <span id="checkoutBtnLabel">Facturar $0.00</span>
+          </button>
+        </div>
+
+        <div id="cartList" class="space-y-2"></div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 3: ESTADÍSTICAS, SEMANA/MES E HISTORIAL ==================== -->
+    <div id="invoicesViewContainer" class="hidden space-y-5">
+      <div class="grid grid-cols-3 bg-deepSurface p-1 rounded-2xl border border-deepBorder gap-1">
+        <button onclick="setStatsPeriod('week')" id="period-week" class="py-2 px-2 rounded-xl text-xs font-bold transition">
+          Esta Semana
+        </button>
+        <button onclick="setStatsPeriod('month')" id="period-month" class="py-2 px-2 rounded-xl text-xs font-bold transition">
+          Este Mes
+        </button>
+        <button onclick="setStatsPeriod('all')" id="period-all" class="py-2 px-2 rounded-xl text-xs font-bold transition">
+          Todo el Historial
+        </button>
+      </div>
+
+      <div class="bg-deepCard gold-outline rounded-3xl p-5 space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-goldIntense" id="statsPeriodLabel">Gasto de Esta Semana</p>
+            <h2 class="text-3xl font-extrabold text-white mt-0.5" id="invoicesGrandTotal">$0.00</h2>
+            <p class="text-xs text-blue-200/65 font-medium mt-0.5" id="statsDateRangeSubtitle">Lunes a Domingo</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-goldIntense text-voidBlack icon-glow-gold flex items-center justify-center shrink-0">
+            <span class="material-symbols-rounded text-2xl font-bold">monitoring</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-deepBorder">
+          <div class="bg-deepSurface p-2.5 rounded-2xl border border-deepBorder">
+            <span class="block text-[10px] font-bold uppercase text-blue-200/65">Compras</span>
+            <span class="text-sm font-extrabold text-white" id="statTripCount">0</span>
+          </div>
+          <div class="bg-deepSurface p-2.5 rounded-2xl border border-deepBorder">
+            <span class="block text-[10px] font-bold uppercase text-blue-200/65">Promedio</span>
+            <span class="text-sm font-extrabold text-goldBright" id="statAvgTicket">$0.00</span>
+          </div>
+          <div class="bg-deepSurface p-2.5 rounded-2xl border border-deepBorder">
+            <span class="block text-[10px] font-bold uppercase text-blue-200/65">Mayor Gasto</span>
+            <span class="text-xs font-extrabold text-laserElectric truncate block mt-0.5" id="statTopStore">-</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-deepCard border border-deepBorder rounded-3xl p-4 space-y-3">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-white flex items-center gap-1.5">
+            <span class="material-symbols-rounded text-base text-laserElectric">storefront</span>
+            <span>Por Supermercado</span>
+          </p>
+          <div id="statsByStoreContainer" class="space-y-2.5"></div>
+        </div>
+
+        <div class="bg-deepCard border border-deepBorder rounded-3xl p-4 space-y-3">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-white flex items-center gap-1.5">
+            <span class="material-symbols-rounded text-base text-laserElectric">pie_chart</span>
+            <span>Por Segmento</span>
+          </p>
+          <div id="statsBySegmentContainer" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <div id="topItemsCard" class="hidden bg-deepCard border border-deepBorder rounded-3xl p-4 space-y-3">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-goldBright flex items-center gap-1.5">
+          <span class="material-symbols-rounded text-base text-goldIntense">local_fire_department</span>
+          <span>Top productos con mayor gasto</span>
+        </p>
+        <div id="statsTopItemsList" class="space-y-2"></div>
+      </div>
+
+      <div class="flex items-center justify-between px-1 pt-1">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-laserGlow" id="historyListTitle">Historial de Compras</h3>
+        <span class="text-xs font-bold text-blue-200/65" id="historyCountLabel">0 registros</span>
+      </div>
+
+      <div id="invoicesList" class="space-y-3"></div>
+    </div>
+
+  </main>
+
+  <!-- FLOATING ACTION BUTTON (MICROPHONE - NAVY OSCURO CON BORDE LÁSER ENCENDIDO) -->
+  <button
+    id="micFab"
+    onclick="toggleVoice()"
+    aria-label="Comando de voz"
+    class="fixed right-5 bottom-24 z-40 w-16 h-16 rounded-3xl bg-navyBtn hover:bg-navyBtnHover text-white laser-outline flex items-center justify-center transition transform active:scale-90"
+  >
+    <span class="material-symbols-rounded text-3xl text-laserElectric font-bold drop-shadow-[0_0_8px_rgba(43,149,255,0.85)]" id="micIcon">mic</span>
+  </button>
+
+  <!-- BOTTOM SUMMARY BAR -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 bg-voidBlack/95 backdrop-blur-xl border-t border-laserBlue/35 shadow-[0_-6px_28px_rgba(0,123,255,0.16)]">
+    <div class="max-w-2xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs overflow-x-auto">
+        <div>
+          <span class="block font-semibold" style="color:#00D4FF">Oscar</span>
+          <span class="font-extrabold text-white text-xs sm:text-sm" id="totalOscar">$0.00</span>
+        </div>
+        <div class="h-6 w-px bg-deepBorder shrink-0"></div>
+        <div>
+          <span class="block font-semibold" style="color:#F1F5F9">Casa</span>
+          <span class="font-extrabold text-white text-xs sm:text-sm" id="totalCasa">$0.00</span>
+        </div>
+        <div class="h-6 w-px bg-deepBorder shrink-0"></div>
+        <div>
+          <span class="block font-semibold" style="color:#B44DFF">Miguel</span>
+          <span class="font-extrabold text-white text-xs sm:text-sm" id="totalMiguel">$0.00</span>
+        </div>
+        <div class="h-6 w-px bg-deepBorder shrink-0"></div>
+        <div>
+          <span class="block text-emeraldNeon font-bold">Carrito</span>
+          <span class="font-extrabold text-emeraldNeon text-xs sm:text-sm" id="totalCart">$0.00</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="text-right bg-navyMuted px-2.5 py-1.5 rounded-2xl laser-outline-subtle">
+          <span class="block text-[9px] uppercase tracking-wider text-laserGlow font-bold" id="totalStoreLabel">PriceSmart</span>
+          <span class="text-xs sm:text-sm font-extrabold text-white" id="totalStore">$0.00</span>
+        </div>
+
+        <button onclick="openTotalsModal()" title="Ver desglose total de la lista del súper" class="text-right bg-navyBtn hover:bg-navyBtnHover px-2.5 sm:px-3 py-1.5 rounded-2xl gold-outline transition active:scale-95">
+          <span class="flex items-center justify-end gap-0.5 text-[9px] sm:text-[10px] uppercase tracking-wider text-goldBright font-bold">
+            <span>Lista Súper</span>
+            <span class="material-symbols-rounded text-[12px]">expand_less</span>
+          </span>
+          <span class="text-sm sm:text-base font-extrabold text-goldIntense" id="totalAllStores">$0.00</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL: FACTURACIÓN / CIERRE DE COMPRA -->
+  <div id="checkoutModal" class="hidden fixed inset-0 z-50 bg-voidBlack/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-deepSurface laser-outline w-full max-w-md rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">Facturar Compra</h3>
+          <p class="text-xs text-laserGlow font-medium" id="checkoutStoreSubtitle">PriceSmart</p>
+        </div>
+        <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-navyBtn border border-laserBlue/50 text-white hover:bg-navyBtnHover flex items-center justify-center">
+          <span class="material-symbols-rounded text-lg">close</span>
+        </button>
+      </div>
+
+      <div class="bg-deepCard p-4 rounded-2xl border border-deepBorder space-y-2">
+        <div class="flex justify-between text-xs text-blue-100 font-semibold">
+          <span>Artículos en carrito:</span>
+          <span class="text-white font-extrabold" id="checkoutCountText">0 ítems</span>
+        </div>
+        <div class="flex justify-between text-xs text-laserElectric font-semibold">
+          <span>Oscar:</span>
+          <span class="font-extrabold" id="checkoutOscarText">$0.00</span>
+        </div>
+        <div class="flex justify-between text-xs text-blue-200 font-semibold">
+          <span>Casa:</span>
+          <span class="font-extrabold" id="checkoutCasaText">$0.00</span>
+        </div>
+        <div class="flex justify-between text-xs text-purple-300 font-semibold">
+          <span>Miguel:</span>
+          <span class="font-extrabold" id="checkoutMiguelText">$0.00</span>
+        </div>
+        <div class="pt-2 border-t border-deepBorder flex justify-between items-center">
+          <span class="text-xs font-extrabold uppercase text-goldBright">Total Calculado</span>
+          <span class="text-lg font-extrabold text-goldIntense" id="checkoutCalculatedTotal">$0.00</span>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-blue-100 mb-1">Total real pagado en ticket ($ USD)</label>
+          <input id="checkoutFinalAmountInput" type="number" step="0.01" min="0" class="w-full bg-deepCard text-goldBright px-4 py-3 rounded-2xl border border-deepBorder focus:outline-none focus:border-goldIntense text-base font-extrabold" />
+          <p class="text-[11px] text-blue-200/65 mt-1">Si ajustas el total, la app prorratea la diferencia automáticamente entre Oscar, Casa y Miguel.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-blue-100 mb-1">Método de pago / Nota (Opcional)</label>
+          <input id="checkoutNoteInput" type="text" placeholder="Ej. Tarjeta Cuscatlán / Efectivo" class="w-full bg-deepCard text-white placeholder-blue-200/45 px-4 py-2.5 rounded-2xl border border-deepBorder focus:outline-none focus:border-laserBlue text-sm font-medium" />
+        </div>
+      </div>
+
+      <button onclick="confirmCheckout()" class="w-full bg-emeraldNavy hover:bg-emerald-900/90 text-white emerald-outline font-bold py-3.5 px-5 rounded-2xl text-sm transition flex items-center justify-center gap-2">
+        <span class="material-symbols-rounded text-lg text-emeraldNeon font-bold">check_circle</span>
+        <span>Confirmar Factura y Guardar Gasto</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: DETALLE DE FACTURA GUARDADA -->
+  <div id="invoiceDetailModal" class="hidden fixed inset-0 z-50 bg-voidBlack/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-deepSurface laser-outline w-full max-w-md rounded-3xl p-6 space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-lg font-extrabold text-white" id="invDetailStore">Detalle de Factura</h3>
+          <p class="text-xs text-laserGlow font-medium" id="invDetailDate">Fecha</p>
+        </div>
+        <button onclick="closeInvoiceDetailModal()" class="w-8 h-8 rounded-full bg-navyBtn border border-laserBlue/50 text-white hover:bg-navyBtnHover flex items-center justify-center">
+          <span class="material-symbols-rounded text-lg">close</span>
+        </button>
+      </div>
+
+      <div id="invDetailItems" class="overflow-y-auto space-y-2 pr-1 flex-1"></div>
+
+      <div class="pt-3 border-t border-deepBorder flex items-center justify-between shrink-0">
+        <button id="deleteInvoiceBtn" class="px-3.5 py-2.5 rounded-xl bg-rose-950/70 text-rose-200 border border-rose-500/60 text-xs font-bold">
+          Eliminar factura
+        </button>
+        <div class="text-right">
+          <span class="block text-[10px] uppercase font-bold text-blue-200/65">Total Facturado</span>
+          <span class="text-xl font-extrabold text-goldIntense" id="invDetailTotal">$0.00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DESGLOSE GLOBAL DE LISTA DE SÚPER -->
+  <div id="totalsModal" class="hidden fixed inset-0 z-50 bg-voidBlack/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-deepSurface laser-outline w-full max-w-md rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">Resumen Lista de Súper</h3>
+          <p class="text-xs text-laserGlow font-medium">Artículos marcados para comprar (3 tiendas)</p>
+        </div>
+        <button onclick="closeTotalsModal()" class="w-8 h-8 rounded-full bg-navyBtn border border-laserBlue/50 text-white hover:bg-navyBtnHover flex items-center justify-center">
+          <span class="material-symbols-rounded text-lg">close</span>
+        </button>
+      </div>
+
+      <div class="bg-deepCard p-4 rounded-2xl border border-deepBorder space-y-2.5">
+        <p class="text-[11px] font-extrabold uppercase tracking-wider text-laserElectric">Por tienda / sección</p>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-blue-100 font-semibold">PriceSmart</span>
+          <span class="font-extrabold text-white" id="modalTotalPS">$0.00</span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-blue-100 font-semibold">Súper Selectos</span>
+          <span class="font-extrabold text-white" id="modalTotalSS">$0.00</span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-blue-100 font-semibold">Mercados</span>
+          <span class="font-extrabold text-white" id="modalTotalMK">$0.00</span>
+        </div>
+      </div>
+
+      <div class="bg-deepCard p-4 rounded-2xl border border-deepBorder space-y-2.5">
+        <p class="text-[11px] font-extrabold uppercase tracking-wider text-laserElectric">Por segmento (Lista de Súper)</p>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-laserElectric font-semibold">Oscar</span>
+          <span class="font-extrabold text-white" id="modalGlobalOscar">$0.00</span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-blue-200 font-semibold">Casa</span>
+          <span class="font-extrabold text-white" id="modalGlobalCasa">$0.00</span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-purple-300 font-semibold">Miguel</span>
+          <span class="font-extrabold text-white" id="modalGlobalMiguel">$0.00</span>
+        </div>
+        <div class="pt-2 border-t border-deepBorder flex items-center justify-between text-sm">
+          <span class="text-emeraldNeon font-bold">Total ya en carrito (Global)</span>
+          <span class="font-extrabold text-emeraldNeon" id="modalGlobalCart">$0.00</span>
+        </div>
+      </div>
+
+      <div class="bg-navyBtn px-4 py-3.5 rounded-2xl gold-outline flex items-center justify-between">
+        <span class="text-xs uppercase tracking-wider font-extrabold text-goldBright">Total Estimado Súper</span>
+        <span class="text-xl font-extrabold text-goldIntense" id="modalGrandTotal">$0.00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT ITEM -->
+  <div id="itemModal" class="hidden fixed inset-0 z-50 bg-voidBlack/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-deepSurface laser-outline w-full max-w-md rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-white" id="modalTitle">Agregar artículo</h3>
+        <button onclick="closeItemModal()" class="w-8 h-8 rounded-full bg-navyBtn border border-laserBlue/50 text-white hover:bg-navyBtnHover flex items-center justify-center">
+          <span class="material-symbols-rounded text-lg">close</span>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-blue-100 mb-1">Nombre del producto</label>
+          <input id="itemNameInput" type="text" placeholder="Ej. Quesillo" class="w-full bg-deepCard text-white placeholder-blue-200/45 px-4 py-3 rounded-2xl border border-deepBorder focus:outline-none focus:border-laserBlue text-sm font-medium" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-blue-100 mb-1">Cantidad</label>
+            <input id="itemQtyInput" type="number" step="0.5" min="0.5" value="1" oninput="updateModalLinePreview()" class="w-full bg-deepCard text-white px-4 py-3 rounded-2xl border border-deepBorder focus:outline-none focus:border-laserBlue text-sm font-extrabold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-blue-100 mb-1">Unidad</label>
+            <select id="itemUnitInput" class="w-full bg-deepCard text-white px-3.5 py-3 rounded-2xl border border-deepBorder focus:outline-none focus:border-laserBlue text-sm font-medium">
+              <option value="unidades">unidades</option>
+              <option value="lb">lb</option>
+              <option value="botella">botella</option>
+              <option value="paquete">paquete</option>
+              <option value="bolsa">bolsa</option>
+              <option value="galón">galón</option>
+              <option value="litro">litro</option>
+              <option value="caja">caja</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-blue-100 mb-1">Tienda / Sección</label>
+            <select id="itemStoreInput" class="w-full bg-deepCard text-white px-3.5 py-3 rounded-2xl border border-deepBorder focus:outline-none focus:border-laserBlue text-sm font-medium">
+              <option value="pricesmart">PriceSmart</option>
+              <option value="selectos">Súper Selectos</option>
+              <option value="mercados">Mercados</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-blue-100 mb-1">Segmento</label>
+            <select id="itemCategoryInput" class="w-full bg-deepCard text-white px-3.5 py-3 rounded-2xl border border-deepBorder focus:outline-none focus:border-laserBlue text-sm font-medium">
+              <option value="oscar">Oscar</option>
+              <option value="casa">Casa</option>
+              <option value="miguel">Miguel</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-blue-100 mb-1">Precio unitario ($ USD)</label>
+            <input id="itemPriceInput" type="number" step="0.01" min="0" placeholder="0.00" oninput="updateModalLinePreview()" class="w-full bg-deepCard text-goldBright placeholder-blue-200/45 px-4 py-3 rounded-2xl border border-deepBorder focus:outline-none focus:border-goldIntense text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-blue-100 mb-1">Estado inicial</label>
+            <select id="itemStatusInput" class="w-full bg-deepCard text-white px-3.5 py-3 rounded-2xl border border-deepBorder focus:outline-none focus:border-laserBlue text-sm font-medium">
+              <option value="to_buy">Falta (Lista Súper)</option>
+              <option value="in_home">Hay en Casa</option>
+              <option value="in_cart">En el Carrito</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-deepCard px-3.5 py-2.5 rounded-2xl border border-deepBorder flex items-center justify-between text-xs">
+          <span class="text-blue-100 font-semibold">Subtotal estimado (precio × cantidad):</span>
+          <span class="font-extrabold text-goldIntense text-sm" id="modalLineSubtotal">$0.00</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button id="deleteItemBtn" onclick="deleteCurrentItem()" class="hidden px-4 py-3 rounded-2xl bg-rose-950/70 text-rose-200 border border-rose-500/60 hover:bg-rose-900/70 text-xs font-bold">
+          Eliminar
+        </button>
+        <button id="clearPriceBtn" onclick="clearCurrentPrice()" class="hidden px-4 py-3 rounded-2xl bg-navyBtn text-white border border-laserBlue/50 hover:border-laserElectric text-xs font-bold">
+          Quitar precio
+        </button>
+        <button onclick="saveItemModal()" class="flex-1 bg-navyBtn hover:bg-navyBtnHover text-white font-bold py-3 px-5 rounded-2xl text-sm laser-outline transition">
+          Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: OPTIONS, VOICE HELP & BACKUP -->
+  <div id="menuModal" class="hidden fixed inset-0 z-50 bg-voidBlack/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-deepSurface laser-outline w-full max-w-md rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-white">Opciones, Voz y Respaldo</h3>
+        <button onclick="closeMenuModal()" class="w-8 h-8 rounded-full bg-navyBtn border border-laserBlue/50 text-white hover:bg-navyBtnHover flex items-center justify-center">
+          <span class="material-symbols-rounded text-lg">close</span>
+        </button>
+      </div>
+
+      <div class="bg-deepCard p-4 rounded-2xl border border-deepBorder space-y-2">
+        <p class="text-xs font-extrabold text-laserElectric uppercase tracking-wider">Comandos de Voz:</p>
+        <ul class="text-xs text-blue-100/85 space-y-1 list-disc pl-4 leading-relaxed">
+          <li><strong class="text-white">Inventario:</strong> "Falta atún", "No hay leche", "Sí hay huevos"</li>
+          <li><strong class="text-white">Carrito:</strong> "Tacha atún", "Marca arroz" o "Desmarca arroz"</li>
+          <li><strong class="text-white">Agregar:</strong> "Agrega 2 libras de quesillo en mercados para casa por 2.10"</li>
+          <li><strong class="text-white">Vistas:</strong> "Ir a Inventario", "Ir a Lista de Súper", "Ver Gastos"</li>
+        </ul>
+      </div>
+
+      <div id="installAppSection" class="hidden bg-deepCard p-4 rounded-2xl laser-outline space-y-2.5">
+        <p class="text-xs font-extrabold text-laserElectric uppercase tracking-wider">App de escritorio</p>
+        <p class="text-[11px] text-blue-200/65 leading-snug" id="installAppText">Instala Compras como app con su propia ventana e ícono.</p>
+        <button id="installAppBtn" class="w-full py-2.5 px-3 rounded-xl bg-navyBtn hover:bg-navyBtnHover laser-outline text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+          <span class="material-symbols-rounded text-base text-laserElectric">install_desktop</span>
+          <span id="installAppLabel">Instalar como app</span>
+        </button>
+      </div>
+
+      <div class="bg-deepCard p-4 rounded-2xl border border-deepBorder space-y-2.5">
+        <p class="text-xs font-extrabold text-goldBright uppercase tracking-wider">Respaldo de Historial y Listas</p>
+        <p class="text-[11px] text-blue-200/65 leading-snug">Tus datos se guardan localmente en este navegador. Descarga un respaldo si cambias de teléfono.</p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="exportBackup()" class="py-2.5 px-3 rounded-xl bg-navyBtn hover:bg-navyBtnHover gold-outline text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <span class="material-symbols-rounded text-base text-goldIntense">download</span>
+            <span>Exportar</span>
+          </button>
+          <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-navyBtn hover:bg-navyBtnHover laser-outline-subtle text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <span class="material-symbols-rounded text-base text-laserElectric">upload</span>
+            <span>Importar</span>
+            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="pt-1">
+        <button onclick="resetDefaultList()" class="w-full py-3 px-4 rounded-2xl bg-navyBtn hover:bg-navyBtnHover laser-outline-subtle text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+          <span class="material-symbols-rounded text-base text-laserElectric">restart_alt</span>
+          <span>Restaurar catálogo completo (mantiene facturas)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION WITH UNDO SUPPORT -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 opacity-0 pointer-events-none transition-opacity duration-200">
+    <div class="bg-deepSurface text-white laser-outline px-4 py-2.5 rounded-full text-xs font-bold flex items-center gap-3">
+      <div class="flex items-center gap-1.5">
+        <span class="material-symbols-rounded text-base text-laserElectric">check_circle</span>
+        <span id="toastMsg">Actualizado</span>
+      </div>
+      <button id="toastUndoBtn" onclick="undoLastDelete()" class="hidden bg-navyBtn text-white border border-laserBlue px-2.5 py-1 rounded-full text-[11px] font-bold hover:bg-navyBtnHover transition">
+        Deshacer
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_ITEMS = [
+      // ==================== PRICESMART - OSCAR (MÍO) ====================
+      { id: 1, store: "pricesmart", category: "oscar", name: "Desodorantes Oscar", qty: 1, unit: "unidades", price: null, status: "to_buy" },
+      { id: 2, store: "pricesmart", category: "oscar", name: "Jabón manos", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 3, store: "pricesmart", category: "oscar", name: "Jabón Dove", qty: 1, unit: "paquete", price: null, status: "in_home" },
+      { id: 4, store: "pricesmart", category: "oscar", name: "Crema para afeitar", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 5, store: "pricesmart", category: "oscar", name: "Cepillos de dientes", qty: 1, unit: "paquete", price: null, status: "in_home" },
+      { id: 6, store: "pricesmart", category: "oscar", name: "Pasta dental Crest", qty: 1, unit: "paquete", price: null, status: "in_home" },
+      { id: 7, store: "pricesmart", category: "oscar", name: "Hilo dental", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 8, store: "pricesmart", category: "oscar", name: "Enjuague", qty: 1, unit: "botella", price: null, status: "in_home" },
+      { id: 9, store: "pricesmart", category: "oscar", name: "Toallitas húmedas", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 10, store: "pricesmart", category: "oscar", name: "Papel higiénico", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 11, store: "pricesmart", category: "oscar", name: "Papel toalla", qty: 1, unit: "paquete", price: null, status: "in_home" },
+      { id: 12, store: "pricesmart", category: "oscar", name: "Aguas", qty: 2, unit: "unidades", price: null, status: "to_buy" },
+      { id: 13, store: "pricesmart", category: "oscar", name: "Aceite de oliva extra virgen", qty: 1, unit: "botella", price: null, status: "in_home" },
+      { id: 14, store: "pricesmart", category: "oscar", name: "Aceite de oliva (cocinar)", qty: 1, unit: "botella", price: null, status: "in_home" },
+      { id: 15, store: "pricesmart", category: "oscar", name: "Vinagre", qty: 1, unit: "botella", price: null, status: "in_home" },
+      { id: 16, store: "pricesmart", category: "oscar", name: "Café Topeca", qty: 1, unit: "bolsa", price: null, status: "in_home" },
+      { id: 17, store: "pricesmart", category: "oscar", name: "Cocas", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 18, store: "pricesmart", category: "oscar", name: "Pepsi", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 19, store: "pricesmart", category: "oscar", name: "Té", qty: 1, unit: "caja", price: null, status: "to_buy" },
+      { id: 20, store: "pricesmart", category: "oscar", name: "Queso crema", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 21, store: "pricesmart", category: "oscar", name: "Mozarella", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
+      { id: 22, store: "pricesmart", category: "oscar", name: "Mantequilla", qty: 1, unit: "unidades", price: null, status: "in_home" },
+
+      // ==================== PRICESMART - MIGUEL ====================
+      { id: 125, store: "pricesmart", category: "miguel", name: "Aguas (Miguel)", qty: 1, unit: "unidades", price: null, status: "in_home" },
+
+      // ==================== PRICESMART - CASA ====================
+      { id: 23, store: "pricesmart", category: "casa", name: "Desinfectante", qty: 1, unit: "galón", price: null, status: "in_home" },
+      { id: 24, store: "pricesmart", category: "casa", name: "Axion", qty: 1, unit: "unidades", price: null, status: "to_buy" },
+      { id: 25, store: "pricesmart", category: "casa", name: "Jabón casa Member Selection", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 26, store: "pricesmart", category: "casa", name: "Jabón manos", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 27, store: "pricesmart", category: "casa", name: "Comida perros (chibolas)", qty: 1, unit: "bolsa", price: null, status: "in_home" },
+      { id: 28, store: "pricesmart", category: "casa", name: "Papel aluminio", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 29, store: "pricesmart", category: "casa", name: "Aceite casa", qty: 1, unit: "galón", price: null, status: "to_buy" },
+      { id: 30, store: "pricesmart", category: "casa", name: "Atún", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 31, store: "pricesmart", category: "casa", name: "Pimienta molino", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 32, store: "pricesmart", category: "casa", name: "Consomé de pollo", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 33, store: "pricesmart", category: "casa", name: "Condimentos (paprika, orégano, ajo en polvo, etc.)", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 34, store: "pricesmart", category: "casa", name: "Salsa inglesa", qty: 1, unit: "botella", price: null, status: "in_home" },
+      { id: 35, store: "pricesmart", category: "casa", name: "Queso parmesano", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 36, store: "pricesmart", category: "casa", name: "Filtros de café", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 37, store: "pricesmart", category: "casa", name: "Huevos", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 38, store: "pricesmart", category: "casa", name: "Café instantáneo Member Selection", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 39, store: "pricesmart", category: "casa", name: "Salchichas casa", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 40, store: "pricesmart", category: "casa", name: "Nuggets", qty: 1, unit: "bolsa", price: null, status: "in_home" },
+      { id: 41, store: "pricesmart", category: "casa", name: "Pollo perro", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
+      { id: 42, store: "pricesmart", category: "casa", name: "Salchichas casa (extra)", qty: 1, unit: "paquete", price: null, status: "in_home" },
+      { id: 43, store: "pricesmart", category: "casa", name: "Queso amarillo", qty: 1, unit: "paquete", price: null, status: "in_home" },
+      { id: 44, store: "pricesmart", category: "casa", name: "Pescado", qty: 1, unit: "bolsa", price: null, status: "in_home" },
+      { id: 45, store: "pricesmart", category: "casa", name: "Pollo rostizado", qty: 1, unit: "unidades", price: null, status: "to_buy" },
+      { id: 46, store: "pricesmart", category: "casa", name: "Mostaza", qty: 1, unit: "botella", price: null, status: "in_home" },
+
+      // ==================== SUPER SELECTOS - OSCAR (MÍO) ====================
+      { id: 47, store: "selectos", category: "oscar", name: "Arugula, lechuga o alfalfa", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
+      { id: 48, store: "selectos", category: "oscar", name: "Chorizo español", qty: 1, unit: "paquete", price: null, status: "in_home" },
+      { id: 49, store: "selectos", category: "oscar", name: "Queso de cabra", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 50, store: "selectos", category: "oscar", name: "Salchichas Kreff", qty: 1, unit: "paquete", price: null, status: "in_home" },
+      { id: 51, store: "selectos", category: "oscar", name: "Yogurt simple para salsas", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 52, store: "selectos", category: "oscar", name: "Yogurt Mio", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 53, store: "selectos", category: "oscar", name: "Petacón", qty: 1, unit: "unidades", price: null, status: "to_buy" },
+      { id: 54, store: "selectos", category: "oscar", name: "Jamón de pierna", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 55, store: "selectos", category: "oscar", name: "Salsa picante", qty: 1, unit: "botella", price: null, status: "in_home" },
+      { id: 56, store: "selectos", category: "oscar", name: "Frijoles Natura", qty: 1, unit: "bolsa", price: null, status: "in_home" },
+      { id: 57, store: "selectos", category: "oscar", name: "Elotitos", qty: 1, unit: "unidades", price: null, status: "to_buy" },
+      { id: 58, store: "selectos", category: "oscar", name: "Jalapeños", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 59, store: "selectos", category: "oscar", name: "Hongos", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 60, store: "selectos", category: "oscar", name: "Pan Bimbo masa madre", qty: 1, unit: "bolsa", price: null, status: "in_home" },
+      { id: 61, store: "selectos", category: "oscar", name: "Chips Oscar", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
+      { id: 62, store: "selectos", category: "oscar", name: "Galletas de trigo Mias", qty: 1, unit: "paquete", price: null, status: "in_home" },
+      { id: 63, store: "selectos", category: "oscar", name: "Pupusas congeladas", qty: 1, unit: "paquete", price: null, status: "in_home" },
+      { id: 64, store: "selectos", category: "oscar", name: "Pan ciabatta", qty: 1, unit: "paquete", price: null, status: "in_home" },
+      { id: 65, store: "selectos", category: "oscar", name: "Pan baguette", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 66, store: "selectos", category: "oscar", name: "Sodas Oscar", qty: 1, unit: "unidades", price: null, status: "to_buy" },
+      { id: 67, store: "selectos", category: "oscar", name: "Veneno", qty: 1, unit: "unidades", price: null, status: "to_buy" },
+      { id: 68, store: "selectos", category: "oscar", name: "Hisopos", qty: 1, unit: "caja", price: null, status: "in_home" },
+
+      // ==================== SUPER SELECTOS - CASA ====================
+      { id: 69, store: "selectos", category: "casa", name: "Ajos", qty: 1, unit: "unidades", price: null, status: "to_buy" },
+      { id: 70, store: "selectos", category: "casa", name: "Verificar si falta algún vegetal", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 71, store: "selectos", category: "casa", name: "Sopas Maggie (pollo, res, papa)", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 72, store: "selectos", category: "casa", name: "Sopas ramen", qty: 1, unit: "unidades", price: null, status: "to_buy" },
+      { id: 73, store: "selectos", category: "casa", name: "Maruchan", qty: 1, unit: "unidades", price: null, status: "to_buy" },
+      { id: 74, store: "selectos", category: "casa", name: "Tortilla para tacos", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 75, store: "selectos", category: "casa", name: "Comino", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 76, store: "selectos", category: "casa", name: "Salsa de tomate", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 77, store: "selectos", category: "casa", name: "Mayonesa", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 78, store: "selectos", category: "casa", name: "Prego", qty: 1, unit: "unidades", price: null, status: "to_buy" },
+      { id: 79, store: "selectos", category: "casa", name: "Pastas", qty: 1, unit: "bolsa", price: null, status: "in_home" },
+      { id: 80, store: "selectos", category: "casa", name: "Frijoles", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
+      { id: 81, store: "selectos", category: "casa", name: "Arroz", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
+      { id: 82, store: "selectos", category: "casa", name: "Azúcar", qty: 1, unit: "bolsa", price: null, status: "in_home" },
+      { id: 83, store: "selectos", category: "casa", name: "Sal", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
+      { id: 84, store: "selectos", category: "casa", name: "Vainilla", qty: 1, unit: "botella", price: null, status: "in_home" },
+      { id: 85, store: "selectos", category: "casa", name: "Miel de abeja", qty: 1, unit: "botella", price: null, status: "in_home" },
+      { id: 86, store: "selectos", category: "casa", name: "Maseca", qty: 1, unit: "bolsa", price: null, status: "in_home" },
+      { id: 87, store: "selectos", category: "casa", name: "Leche en polvo", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
+      { id: 88, store: "selectos", category: "casa", name: "Galletas", qty: 1, unit: "paquete", price: null, status: "in_home" },
+      { id: 89, store: "selectos", category: "casa", name: "Té de manzanilla", qty: 1, unit: "caja", price: null, status: "to_buy" },
+      { id: 90, store: "selectos", category: "casa", name: "Pan de caja", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
+      { id: 91, store: "selectos", category: "casa", name: "Dobladitas", qty: 1, unit: "paquete", price: null, status: "in_home" },
+      { id: 92, store: "selectos", category: "casa", name: "Pan hotdog", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
+      { id: 93, store: "selectos", category: "casa", name: "Tostadas (para enchiladas)", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 94, store: "selectos", category: "casa", name: "Chorizos", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 95, store: "selectos", category: "casa", name: "Jamón Fud", qty: 1, unit: "paquete", price: null, status: "in_home" },
+      { id: 96, store: "selectos", category: "casa", name: "Coca Cola casa", qty: 1, unit: "unidades", price: null, status: "to_buy" },
+      { id: 97, store: "selectos", category: "casa", name: "Jabón lavadora líquido", qty: 1, unit: "galón", price: null, status: "to_buy" },
+      { id: 98, store: "selectos", category: "casa", name: "Jabón lavadora polvo", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
+      { id: 99, store: "selectos", category: "casa", name: "Jabón platos", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 100, store: "selectos", category: "casa", name: "Papel higiénico", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 101, store: "selectos", category: "casa", name: "Lejía", qty: 1, unit: "galón", price: null, status: "in_home" },
+      { id: 102, store: "selectos", category: "casa", name: "Esponja platos", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 103, store: "selectos", category: "casa", name: "Palomitas de maíz", qty: 1, unit: "paquete", price: null, status: "in_home" },
+
+      // ==================== MERCADOS - VERDURAS Y VEGETALES ====================
+      { id: 104, store: "mercados", category: "casa", name: "Tomates", qty: 1, unit: "unidades", price: 3.00, status: "to_buy" },
+      { id: 105, store: "mercados", category: "casa", name: "Cebolla", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
+      { id: 106, store: "mercados", category: "casa", name: "Chile verde", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
+      { id: 107, store: "mercados", category: "casa", name: "Plátano", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
+      { id: 108, store: "mercados", category: "casa", name: "Cilantro", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
+      { id: 109, store: "mercados", category: "casa", name: "Papa", qty: 1, unit: "unidades", price: 3.00, status: "to_buy" },
+      { id: 110, store: "mercados", category: "casa", name: "Zanahoria", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
+      { id: 111, store: "mercados", category: "casa", name: "Jalapeños", qty: 1, unit: "lb", price: 1.25, status: "to_buy" },
+      { id: 112, store: "mercados", category: "casa", name: "Zucchini", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
+      { id: 113, store: "mercados", category: "casa", name: "Brócolis", qty: 2, unit: "unidades", price: 0.75, status: "to_buy" },
+      { id: 114, store: "mercados", category: "casa", name: "Pipianes", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
+      { id: 115, store: "mercados", category: "casa", name: "Limones", qty: 1, unit: "unidades", price: 5.00, status: "to_buy" },
+      { id: 116, store: "mercados", category: "casa", name: "Lechuga", qty: 1, unit: "unidades", price: 0.50, status: "to_buy" },
+      { id: 117, store: "mercados", category: "casa", name: "Pepino", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
+
+      // ==================== MERCADOS - FRUTAS ====================
+      { id: 118, store: "mercados", category: "casa", name: "Bananas", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
+      { id: 119, store: "mercados", category: "casa", name: "Naranjas", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
+      { id: 120, store: "mercados", category: "casa", name: "Manzana verde", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
+      { id: 121, store: "mercados", category: "casa", name: "Guayaba", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
+
+      // ==================== MERCADOS - LÁCTEOS ====================
+      { id: 122, store: "mercados", category: "casa", name: "Queso duro blando", qty: 2, unit: "lb", price: 3.30, status: "to_buy" },
+      { id: 123, store: "mercados", category: "casa", name: "Crema", qty: 1, unit: "botella", price: 3.00, status: "to_buy" },
+      { id: 124, store: "mercados", category: "casa", name: "Quesillo", qty: 3, unit: "lb", price: 2.10, status: "to_buy" }
+    ];
+
+    const VIEW_COLORS = { home: '#00F5D4', shop: '#1E8CFF', invoices: '#FFB800' };
+    const STORE_COLORS = { pricesmart: '#FF2D55', selectos: '#4DFF3A', mercados: '#FF8A00' };
+    const PEOPLE_COLORS = { all: '#94A3B8', oscar: '#00D4FF', casa: '#F1F5F9', miguel: '#B44DFF' };
+
+    const STORAGE_KEY = 'compras_navy_hc_v11_items';
+    const INVOICES_KEY = 'compras_navy_hc_v11_invoices';
+
+    function normalizeItemShape(raw) {
+      const qty = raw.qty !== undefined && !isNaN(Number(raw.qty)) && Number(raw.qty) > 0 ? Number(raw.qty) : 1;
+      const unit = raw.unit || 'unidades';
+      return {
+        ...raw,
+        qty,
+        unit
+      };
+    }
+
+    function getItemLineTotal(item) {
+      if (item.price === null || item.price === undefined || isNaN(Number(item.price))) return 0;
+      const qty = Number(item.qty) || 1;
+      return Number(item.price) * qty;
+    }
+
+    function formatQtyBadge(qty, unit) {
+      const q = Number(qty) || 1;
+      const u = unit || 'unidades';
+      if (u === 'unidades') {
+        return q === 1 ? '1 ud' : `${q} uds`;
+      }
+      return `${q} ${u}`;
+    }
+
+    function loadInitialData() {
+      let loadedItems = null;
+      let loadedInvoices = [];
+
+      try {
+        const rawV11 = localStorage.getItem(STORAGE_KEY);
+        if (rawV11) {
+          const parsed = JSON.parse(rawV11);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            loadedItems = parsed.map(normalizeItemShape);
+          }
+        }
+      } catch (e) {}
+
+      if (!loadedItems) {
+        let prevItems = null;
+        for (const k of ['compras_navy_hc_v10_items', 'compras_navy_hc_v9_items', 'compras_navy_hc_v8_items']) {
+          try {
+            const rawOld = localStorage.getItem(k);
+            if (rawOld) {
+              const parsedOld = JSON.parse(rawOld);
+              if (Array.isArray(parsedOld) && parsedOld.length > 0) {
+                prevItems = parsedOld;
+                break;
+              }
+            }
+          } catch (e) {}
+        }
+
+        if (prevItems) {
+          const oldMap = {};
+          prevItems.forEach(it => {
+            oldMap[`${it.store}|${it.name.toLowerCase().trim()}`] = it;
+          });
+          loadedItems = DEFAULT_ITEMS.map(def => {
+            const existing = oldMap[`${def.store}|${def.name.toLowerCase().trim()}`];
+            if (existing) {
+              return normalizeItemShape({
+                ...def,
+                status: existing.status,
+                price: existing.price !== undefined ? existing.price : def.price,
+                category: existing.category || def.category,
+                qty: existing.qty !== undefined ? existing.qty : def.qty,
+                unit: existing.unit || def.unit
+              });
+            }
+            return normalizeItemShape(def);
+          });
+        } else {
+          loadedItems = DEFAULT_ITEMS.map(normalizeItemShape);
+        }
+      }
+
+      for (const invKey of [INVOICES_KEY, 'compras_navy_hc_v10_invoices', 'compras_navy_hc_v9_invoices', 'compras_navy_hc_v8_invoices']) {
+        try {
+          const rawInv = localStorage.getItem(invKey);
+          if (rawInv) {
+            const parsedInv = JSON.parse(rawInv);
+            if (Array.isArray(parsedInv)) {
+              loadedInvoices = parsedInv;
+              break;
+            }
+          }
+        } catch (e) {}
+      }
+
+      return { items: loadedItems, invoices: loadedInvoices };
+    }
+
+    const initialData = loadInitialData();
+    let items = initialData.items;
+    let invoices = initialData.invoices;
+
+    let currentView = 'shop';
+    let currentStore = 'pricesmart';
+    let currentFilter = 'all';
+    let statsPeriod = 'week';
+    let onlyMissingFilter = false;
+    let editingId = null;
+    let lastDeletedItems = [];
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        localStorage.setItem(INVOICES_KEY, JSON.stringify(invoices));
+      } catch (e) {}
+      renderList();
+    }
+
+    function showToast(msg, allowUndo = false) {
+      const toast = document.getElementById('toast');
+      const undoBtn = document.getElementById('toastUndoBtn');
+      document.getElementById('toastMsg').textContent = msg;
+
+      if (allowUndo) {
+        undoBtn.classList.remove('hidden');
+        toast.classList.remove('pointer-events-none');
+      } else {
+        undoBtn.classList.add('hidden');
+        toast.classList.add('pointer-events-none');
+      }
+
+      toast.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+        toast.classList.add('pointer-events-none');
+      }, allowUndo ? 4500 : 2500);
+    }
+
+    function undoLastDelete() {
+      if (!lastDeletedItems || lastDeletedItems.length === 0) return;
+      items = [...lastDeletedItems, ...items];
+      lastDeletedItems = [];
+      saveState();
+      showToast('Restaurado');
+    }
+
+    function setView(view) {
+      currentView = view;
+      ['home', 'shop', 'invoices'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (v === view) {
+          el.className = 'py-2 px-1.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 acc-active';
+        } else {
+          el.className = 'py-2 px-1.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1 acc-idle';
+        }
+        el.style.setProperty('--acc', VIEW_COLORS[v]);
+      });
+
+      document.getElementById('homeViewContainer').classList.toggle('hidden', view !== 'home');
+      document.getElementById('shopViewContainer').classList.toggle('hidden', view !== 'shop');
+      document.getElementById('invoicesViewContainer').classList.toggle('hidden', view !== 'invoices');
+      document.getElementById('catalogControls').classList.toggle('hidden', view === 'invoices');
+
+      const headerConfig = {
+        home: { title: 'Revisión en Casa', icon: 'inventory_2' },
+        shop: { title: 'Lista del Súper', icon: 'shopping_cart' },
+        invoices: { title: 'Gastos y Estadísticas', icon: 'bar_chart' }
+      };
+      document.getElementById('headerTitle').textContent = headerConfig[view].title;
+      document.getElementById('headerIcon').textContent = headerConfig[view].icon;
+      const hi = document.getElementById('headerIcon').parentElement;
+      hi.style.background = VIEW_COLORS[view];
+      hi.style.boxShadow = `0 0 14px ${VIEW_COLORS[view]}BB`;
+      hi.style.color = '#02050E';
+      updateBackdrop();
+
+      renderList();
+    }
+
+    const BACKDROP_STORE = { pricesmart: '#8A3DFF', selectos: '#2FBF71', mercados: '#B45CFF' };
+
+    function updateBackdrop() {
+      const r = document.documentElement.style;
+      r.setProperty('--bg-a', VIEW_COLORS[currentView]);
+      r.setProperty('--bg-b', currentView === 'invoices' ? '#8A3DFF' : BACKDROP_STORE[currentStore]);
+    }
+
+    function setStatsPeriod(period) {
+      statsPeriod = period;
+      ['week', 'month', 'all'].forEach(p => {
+        const el = document.getElementById(`period-${p}`);
+        if (p === period) {
+          el.className = 'py-2 px-2 rounded-xl text-xs font-bold transition acc-active';
+        } else {
+          el.className = 'py-2 px-2 rounded-xl text-xs font-semibold transition acc-idle';
+        }
+        el.style.setProperty('--acc', VIEW_COLORS.invoices);
+      });
+      renderList();
+    }
+
+    function setStore(store) {
+      currentStore = store;
+      ['pricesmart', 'selectos', 'mercados'].forEach(s => {
+        const el = document.getElementById(`store-${s}`);
+        const badge = document.getElementById(`badge-store-${s}`);
+        if (s === store) {
+          el.className = 'py-1.5 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 acc-active';
+          badge.className = 'text-[11px] px-1.5 py-0.5 rounded-full font-extrabold shrink-0';
+          badge.style.background = STORE_COLORS[s];
+          badge.style.color = '#02050E';
+        } else {
+          el.className = 'py-1.5 px-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 acc-idle';
+          badge.className = 'text-[11px] px-1.5 py-0.5 rounded-full bg-deepCard font-bold border border-deepBorder shrink-0';
+          badge.style.background = '';
+          badge.style.color = STORE_COLORS[s];
+        }
+        el.style.setProperty('--acc', STORE_COLORS[s]);
+      });
+      const labelMap = {
+        pricesmart: 'PriceSmart',
+        selectos: 'Selectos',
+        mercados: 'Mercados'
+      };
+      document.getElementById('totalStoreLabel').textContent = labelMap[store] || 'Tienda';
+      document.getElementById('totalStoreLabel').style.color = STORE_COLORS[store];
+      updateBackdrop();
+      renderList();
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      ['all', 'oscar', 'casa', 'miguel'].forEach(tab => {
+        const el = document.getElementById(`tab-${tab}`);
+        if (tab === filter) {
+          el.className = 'py-1.5 px-2 rounded-full text-xs font-bold transition acc-active';
+        } else {
+          el.className = 'py-1.5 px-2 rounded-full text-xs font-semibold transition acc-idle';
+        }
+        el.style.setProperty('--acc', PEOPLE_COLORS[tab]);
+      });
+      renderList();
+    }
+
+    function toggleOnlyMissingFilter() {
+      onlyMissingFilter = !onlyMissingFilter;
+      const btn = document.getElementById('onlyMissingBtn');
+      if (onlyMissingFilter) {
+        btn.className = 'shrink-0 px-3 py-1.5 rounded-xl bg-navyBtn text-goldBright gold-outline text-[11px] font-bold transition';
+        btn.textContent = 'Mostrando faltantes';
+      } else {
+        btn.className = 'shrink-0 px-3 py-1.5 rounded-xl bg-navyBtn border border-laserBlue/50 text-[11px] font-bold text-white hover:border-laserElectric transition';
+        btn.textContent = 'Ver faltantes';
+      }
+      renderList();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      renderList();
+    }
+
+    function stepQty(id, delta, event) {
+      if (event) event.stopPropagation();
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      const step = (item.unit === 'lb') ? 0.5 : 1;
+      const current = Number(item.qty) || 1;
+      const next = Math.max(step, +(current + delta * step).toFixed(2));
+      item.qty = next;
+      saveState();
+    }
+
+    function toggleHomeMissing(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      if (item.status === 'in_home') {
+        item.status = 'to_buy';
+        showToast(`"${item.name}" (${formatQtyBadge(item.qty, item.unit)}) → Lista Súper`);
+      } else {
+        item.status = 'in_home';
+        showToast(`"${item.name}" marcado en casa`);
+      }
+      saveState();
+    }
+
+    function toggleShopCart(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      if (item.status === 'to_buy') {
+        item.status = 'in_cart';
+        showToast(`"${item.name}" al carrito`);
+      } else if (item.status === 'in_cart') {
+        item.status = 'to_buy';
+      }
+      saveState();
+    }
+
+    function clearAllMissingStore() {
+      items.forEach(i => {
+        if (i.store === currentStore && i.status === 'to_buy') {
+          i.status = 'in_home';
+        }
+      });
+      saveState();
+      showToast('Todo marcado como disponible en casa');
+    }
+
+    function uncheckAllStore() {
+      items.forEach(i => {
+        if (i.store === currentStore && i.status === 'in_cart') {
+          i.status = 'to_buy';
+        }
+      });
+      saveState();
+      showToast('Artículos regresaron a pendientes');
+    }
+
+    function quickDeleteItem(id) {
+      const idx = items.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      const [removed] = items.splice(idx, 1);
+      lastDeletedItems = [removed];
+      saveState();
+      showToast(`Eliminado: ${removed.name}`, true);
+    }
+
+    function renderList() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', query.length === 0);
+
+      const totalToShopAll = items.filter(i => i.status === 'to_buy' || i.status === 'in_cart').length;
+      document.getElementById('badge-view-shop').textContent = totalToShopAll;
+      document.getElementById('badge-view-invoices').textContent = invoices.length;
+
+      const countPS = items.filter(i => i.store === 'pricesmart' && (i.status === 'to_buy' || i.status === 'in_cart')).length;
+      const countSS = items.filter(i => i.store === 'selectos' && (i.status === 'to_buy' || i.status === 'in_cart')).length;
+      const countMK = items.filter(i => i.store === 'mercados' && (i.status === 'to_buy' || i.status === 'in_cart')).length;
+      document.getElementById('badge-store-pricesmart').textContent = countPS;
+      document.getElementById('badge-store-selectos').textContent = countSS;
+      document.getElementById('badge-store-mercados').textContent = countMK;
+
+      const storeLabels = {
+        pricesmart: 'PriceSmart',
+        selectos: 'Súper Selectos',
+        mercados: 'Mercados'
+      };
+
+      const storeItems = items.filter(i => i.store === currentStore);
+      const filtered = storeItems.filter(item => {
+        const matchesCat = currentFilter === 'all' || item.category === currentFilter;
+        const matchesSearch = item.name.toLowerCase().includes(query);
+        return matchesCat && matchesSearch;
+      });
+
+      if (currentView === 'home') {
+        const missingCount = storeItems.filter(i => i.status !== 'in_home').length;
+        document.getElementById('pendingCountHeader').textContent = `${storeLabels[currentStore]} • ${missingCount} marcados para súper`;
+
+        const homeList = onlyMissingFilter
+          ? filtered.filter(i => i.status !== 'in_home')
+          : filtered;
+
+        document.getElementById('homeCatalogCount').textContent = homeList.length;
+        const homeContainer = document.getElementById('homeCatalogList');
+        homeContainer.innerHTML = homeList.length === 0
+          ? `<div class="bg-deepCard border border-deepBorder rounded-3xl p-6 text-center text-sm font-medium text-blue-100/80">No hay productos en esta vista. Usa <strong class="text-white">+ Nuevo</strong> para agregar al catálogo.</div>`
+          : homeList.map(item => createHomeInventoryCard(item)).join('');
+      }
+
+      if (currentView === 'shop') {
+        const pending = filtered.filter(i => i.status === 'to_buy');
+        const inCart = filtered.filter(i => i.status === 'in_cart');
+        const storePendingCount = storeItems.filter(i => i.status === 'to_buy').length;
+
+        document.getElementById('pendingCountHeader').textContent = `${storeLabels[currentStore]} • ${storePendingCount} pendientes en tienda`;
+        document.getElementById('pendingBadge').textContent = pending.length;
+
+        const pendingContainer = document.getElementById('pendingList');
+        pendingContainer.innerHTML = pending.length === 0
+          ? `<div class="bg-deepCard border border-deepBorder rounded-3xl p-6 text-center text-sm font-medium text-blue-100/80">No tienes artículos pendientes aquí. Ve a <strong class="text-white">En Casa</strong> para marcar lo que hace falta.</div>`
+          : pending.map(item => createShopCard(item, false)).join('');
+
+        const cartSection = document.getElementById('cartSection');
+        const cartContainer = document.getElementById('cartList');
+        const storeCartItems = storeItems.filter(i => i.status === 'in_cart');
+        const storeCartTotal = storeCartItems.reduce((sum, i) => sum + getItemLineTotal(i), 0);
+
+        document.getElementById('cartItemCount').textContent = storeCartItems.length;
+        document.getElementById('checkoutBtnLabel').textContent = `Facturar $${storeCartTotal.toFixed(2)}`;
+
+        if (storeCartItems.length > 0) {
+          cartSection.classList.remove('hidden');
+          cartContainer.innerHTML = (inCart.length > 0 ? inCart : storeCartItems)
+            .map(item => createShopCard(item, true))
+            .join('');
+        } else {
+          cartSection.classList.add('hidden');
+          cartContainer.innerHTML = '';
+        }
+      }
+
+      if (currentView === 'invoices') {
+        document.getElementById('pendingCountHeader').textContent = `${invoices.length} compras guardadas`;
+        renderInvoicesView();
+      }
+
+      updateTotals();
+    }
+
+    function getCategoryBadgeHtml(category) {
+      const c = PEOPLE_COLORS[category];
+      const label = { oscar: 'Oscar', casa: 'Casa', miguel: 'Miguel' }[category];
+      if (!c) return '';
+      return `<span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full" style="color:${c};background:${c}22;border:1px solid ${c}99">${label}</span>`;
+    }
+
+    function getQtyStepperHtml(item) {
+      return `
+        <div class="inline-flex items-center bg-navyMuted border border-laserBlue/45 rounded-xl px-1 py-0.5 gap-1" onclick="event.stopPropagation()">
+          <button onclick="stepQty(${item.id}, -1, event)" class="w-5 h-5 rounded-lg bg-navyBtn hover:bg-navyBtnHover text-white border border-laserBlue/60 flex items-center justify-center text-xs font-extrabold transition">-</button>
+          <span class="text-[11px] font-bold text-white px-1.5 whitespace-nowrap">${escapeHtml(formatQtyBadge(item.qty, item.unit))}</span>
+          <button onclick="stepQty(${item.id}, 1, event)" class="w-5 h-5 rounded-lg bg-navyBtn hover:bg-navyBtnHover text-white border border-laserBlue/60 flex items-center justify-center text-xs font-extrabold transition">+</button>
+        </div>
+      `;
+    }
+
+    function createHomeInventoryCard(item) {
+      const isMissing = item.status === 'to_buy' || item.status === 'in_cart';
+      const catBadge = getCategoryBadgeHtml(item.category);
+      const lineTotal = getItemLineTotal(item);
+      const qtyNum = Number(item.qty) || 1;
+
+      const priceText = item.price !== null && !isNaN(item.price)
+        ? `<span class="text-[11px] font-extrabold text-goldBright">${qtyNum > 1 ? `$${Number(item.price).toFixed(2)} c/u → $${lineTotal.toFixed(2)}` : `$${Number(item.price).toFixed(2)}`}</span>`
+        : '';
+
+      const statusBadge = item.status === 'in_cart'
+        ? `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emeraldNavy text-emeraldNeon border border-emeraldNeon/70">En carrito</span>`
+        : isMissing
+          ? `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-950/70 text-goldBright border border-goldIntense/80">En lista súper</span>`
+          : `<span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-deepSurface text-blue-200/55 border border-deepBorder">Hay en casa</span>`;
+
+      /* Ícono de carretilla encendido en dorado vibrante cuando está seleccionado */
+      const iconBoxClass = item.status === 'in_cart'
+        ? 'bg-emeraldNeon text-voidBlack icon-glow-emerald'
+        : isMissing
+          ? 'bg-goldIntense text-voidBlack icon-glow-gold'
+          : 'border-2 border-laserBlue bg-navyMuted hover:border-laserElectric';
+
+      return `
+        <div style="border-left:4px solid ${PEOPLE_COLORS[item.category] || '#162F6B'}" class="item-card flex items-center justify-between gap-2.5 p-3.5 rounded-2xl border ${isMissing ? 'bg-deepElevated gold-outline' : 'bg-deepCard border-deepBorder hover:border-laserBlue/70'}">
+          <div class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer" onclick="toggleHomeMissing(${item.id})">
+            <div class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition ${iconBoxClass}">
+              ${isMissing ? '<span class="material-symbols-rounded text-lg font-extrabold">add_shopping_cart</span>' : ''}
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-[15px] font-bold leading-snug text-white">${escapeHtml(item.name)}</p>
+              <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                ${getQtyStepperHtml(item)}
+                ${catBadge}
+                ${statusBadge}
+                ${priceText}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="openEditModal(${item.id})" aria-label="Editar" title="Editar" class="w-8 h-8 rounded-xl text-laserGlow hover:text-white hover:bg-navyBtn flex items-center justify-center transition">
+              <span class="material-symbols-rounded text-lg">edit</span>
+            </button>
+            <button onclick="quickDeleteItem(${item.id})" aria-label="Eliminar rápido" title="Eliminar artículo" class="w-8 h-8 rounded-xl text-rose-400 hover:text-rose-200 hover:bg-rose-950/70 flex items-center justify-center transition">
+              <span class="material-symbols-rounded text-lg">delete</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function createShopCard(item, isInCart) {
+      const catBadge = getCategoryBadgeHtml(item.category);
+      const lineTotal = getItemLineTotal(item);
+      const qtyNum = Number(item.qty) || 1;
+
+      const unitSubtext = (item.price !== null && !isNaN(item.price) && qtyNum > 1)
+        ? `<span class="text-[10px] text-blue-200/70 font-semibold">$${Number(item.price).toFixed(2)} c/u</span>`
+        : '';
+
+      const priceBadge = item.price !== null && !isNaN(item.price)
+        ? `<div class="flex flex-col items-end">
+             <button onclick="openEditModal(${item.id})" class="px-2.5 py-1.5 rounded-xl bg-navyBtn hover:bg-navyBtnHover text-goldBright border border-goldIntense font-extrabold text-xs shadow-[0_0_10px_rgba(255,184,0,0.25)] transition">$${lineTotal.toFixed(2)}</button>
+             ${unitSubtext}
+           </div>`
+        : `<button onclick="openEditModal(${item.id})" class="px-2.5 py-1.5 rounded-xl bg-navyBtn hover:bg-navyBtnHover text-white font-bold text-xs laser-outline-subtle transition">+ Precio</button>`;
+
+      return `
+        <div style="border-left:4px solid ${PEOPLE_COLORS[item.category] || '#162F6B'}" class="item-card flex items-center justify-between gap-2.5 p-3.5 rounded-2xl border ${isInCart ? 'bg-deepSurface/90 border-emeraldNeon/50 opacity-85' : 'bg-deepCard border-deepBorder hover:border-laserBlue'}">
+          <div class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer" onclick="toggleShopCart(${item.id})">
+            <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition ${isInCart ? 'bg-emeraldNeon text-voidBlack icon-glow-emerald' : 'border-2 border-laserBlue bg-navyMuted'}">
+              ${isInCart ? '<span class="material-symbols-rounded text-base font-extrabold">check</span>' : ''}
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-[15px] font-bold leading-snug ${isInCart ? 'line-through text-blue-200/45' : 'text-white'}">${escapeHtml(item.name)}</p>
+              <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                ${getQtyStepperHtml(item)}
+                ${catBadge}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1 shrink-0">
+            ${priceBadge}
+            <button onclick="openEditModal(${item.id})" aria-label="Editar" title="Editar cantidad o precio" class="w-8 h-8 rounded-xl text-laserGlow hover:text-white hover:bg-navyBtn flex items-center justify-center transition">
+              <span class="material-symbols-rounded text-lg">edit</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function getStartOfWeek(date) {
+      const d = new Date(date);
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      d.setDate(diff);
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    function getEndOfWeek(startOfWeek) {
+      const d = new Date(startOfWeek);
+      d.setDate(d.getDate() + 6);
+      d.setHours(23, 59, 59, 999);
+      return d;
+    }
+
+    function renderInvoicesView() {
+      const now = new Date();
+      const weekStart = getStartOfWeek(now);
+      const weekEnd = getEndOfWeek(weekStart);
+      const currentMonth = now.getMonth();
+      const currentYear = now.getFullYear();
+
+      const periodLabels = {
+        week: 'Gasto de Esta Semana',
+        month: 'Gasto de Este Mes',
+        all: 'Gasto Histórico Total'
+      };
+      document.getElementById('statsPeriodLabel').textContent = periodLabels[statsPeriod];
+
+      if (statsPeriod === 'week') {
+        const fmt = (d) => d.toLocaleDateString('es-SV', { day: 'numeric', month: 'short' });
+        document.getElementById('statsDateRangeSubtitle').textContent = `Semana del ${fmt(weekStart)} al ${fmt(weekEnd)}`;
+      } else if (statsPeriod === 'month') {
+        const monthName = now.toLocaleDateString('es-SV', { month: 'long', year: 'numeric' });
+        document.getElementById('statsDateRangeSubtitle').textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+      } else {
+        document.getElementById('statsDateRangeSubtitle').textContent = 'Todas las compras registradas';
+      }
+
+      const filteredInvoices = invoices.filter(inv => {
+        const invDate = new Date(inv.timestamp || inv.id);
+        if (statsPeriod === 'week') {
+          return invDate >= weekStart && invDate <= weekEnd;
+        }
+        if (statsPeriod === 'month') {
+          return invDate.getMonth() === currentMonth && invDate.getFullYear() === currentYear;
+        }
+        return true;
+      });
+
+      let grandTotal = 0;
+      const byStore = { pricesmart: 0, selectos: 0, mercados: 0 };
+      const bySeg = { oscar: 0, casa: 0, miguel: 0 };
+      const itemSpendMap = {};
+
+      filteredInvoices.forEach(inv => {
+        const paid = Number(inv.totalPaid) || 0;
+        grandTotal += paid;
+        if (byStore[inv.store] !== undefined) byStore[inv.store] += paid;
+
+        bySeg.oscar += Number(inv.breakdown?.oscar) || 0;
+        bySeg.casa += Number(inv.breakdown?.casa) || 0;
+        bySeg.miguel += Number(inv.breakdown?.miguel) || 0;
+
+        (inv.items || []).forEach(it => {
+          const p = Number(it.price) || 0;
+          if (p > 0) {
+            const key = it.name.trim();
+            itemSpendMap[key] = (itemSpendMap[key] || 0) + p;
+          }
+        });
+      });
+
+      document.getElementById('invoicesGrandTotal').textContent = `$${grandTotal.toFixed(2)}`;
+      document.getElementById('statTripCount').textContent = filteredInvoices.length;
+      const avg = filteredInvoices.length > 0 ? grandTotal / filteredInvoices.length : 0;
+      document.getElementById('statAvgTicket').textContent = `$${avg.toFixed(2)}`;
+
+      const storeNames = {
+        pricesmart: 'PriceSmart',
+        selectos: 'Selectos',
+        mercados: 'Mercados'
+      };
+
+      let topStoreName = '-';
+      let topStoreVal = 0;
+      Object.entries(byStore).forEach(([k, v]) => {
+        if (v > topStoreVal) {
+          topStoreVal = v;
+          topStoreName = storeNames[k];
+        }
+      });
+      document.getElementById('statTopStore').textContent = topStoreVal > 0 ? topStoreName : '-';
+
+      const storeRows = [
+        { label: 'PriceSmart', val: byStore.pricesmart, color: STORE_COLORS.pricesmart },
+        { label: 'Súper Selectos', val: byStore.selectos, color: STORE_COLORS.selectos },
+        { label: 'Mercados', val: byStore.mercados, color: STORE_COLORS.mercados }
+      ];
+      document.getElementById('statsByStoreContainer').innerHTML = storeRows.map(r => {
+        const pct = grandTotal > 0 ? Math.round((r.val / grandTotal) * 100) : 0;
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-blue-100">${r.label}</span>
+              <span class="text-white">$${r.val.toFixed(2)} <span class="text-blue-200/60 font-semibold">(${pct}%)</span></span>
+            </div>
+            <div class="w-full h-2 bg-deepSurface rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%;background:${r.color}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const segTotalSum = bySeg.oscar + bySeg.casa + bySeg.miguel;
+      const segRows = [
+        { label: 'Oscar', val: bySeg.oscar, color: PEOPLE_COLORS.oscar },
+        { label: 'Casa', val: bySeg.casa, color: PEOPLE_COLORS.casa },
+        { label: 'Miguel', val: bySeg.miguel, color: PEOPLE_COLORS.miguel }
+      ];
+      document.getElementById('statsBySegmentContainer').innerHTML = segRows.map(r => {
+        const pct = segTotalSum > 0 ? Math.round((r.val / segTotalSum) * 100) : 0;
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-blue-100">${r.label}</span>
+              <span class="text-white">$${r.val.toFixed(2)} <span class="text-blue-200/60 font-semibold">(${pct}%)</span></span>
+            </div>
+            <div class="w-full h-2 bg-deepSurface rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%;background:${r.color}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const sortedTopItems = Object.entries(itemSpendMap)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5);
+      const topCard = document.getElementById('topItemsCard');
+      if (sortedTopItems.length > 0) {
+        topCard.classList.remove('hidden');
+        document.getElementById('statsTopItemsList').innerHTML = sortedTopItems.map(([name, total], idx) => `
+          <div class="flex items-center justify-between text-xs bg-deepSurface px-3 py-2 rounded-xl border border-deepBorder">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-5 h-5 rounded-full bg-goldIntense text-voidBlack font-extrabold text-[11px] flex items-center justify-center shrink-0">${idx + 1}</span>
+              <span class="font-bold text-white truncate">${escapeHtml(name)}</span>
+            </div>
+            <span class="font-extrabold text-goldBright shrink-0">$${total.toFixed(2)}</span>
+          </div>
+        `).join('');
+      } else {
+        topCard.classList.add('hidden');
+      }
+
+      document.getElementById('historyCountLabel').textContent = `${filteredInvoices.length} compra${filteredInvoices.length === 1 ? '' : 's'}`;
+      const listEl = document.getElementById('invoicesList');
+      if (filteredInvoices.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-deepCard border border-deepBorder rounded-3xl p-8 text-center space-y-2">
+            <span class="material-symbols-rounded text-4xl text-laserElectric">receipt_long</span>
+            <p class="text-sm font-bold text-white">Sin compras registradas en este período</p>
+            <p class="text-xs text-blue-200/70">Cuando marques artículos en tu carrito en <strong class="text-white">Lista Súper</strong> y presiones <strong class="text-emeraldNeon">Facturar</strong>, aparecerán aquí automáticamente.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const fullStoreNames = {
+        pricesmart: 'PriceSmart',
+        selectos: 'Súper Selectos',
+        mercados: 'Mercados'
+      };
+
+      listEl.innerHTML = filteredInvoices.map(inv => `
+        <div onclick="openInvoiceDetail(${inv.id})" class="item-card cursor-pointer bg-deepCard hover:bg-deepElevated border border-deepBorder hover:border-laserBlue rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-extrabold text-white">${fullStoreNames[inv.store] || inv.store}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-deepSurface text-blue-200 border border-deepBorder">${inv.items.length} ítems</span>
+            </div>
+            <p class="text-xs text-blue-200/65 font-medium mt-1">${escapeHtml(inv.dateStr)}${inv.note ? ' • ' + escapeHtml(inv.note) : ''}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="text-base font-extrabold text-goldIntense">$${Number(inv.totalPaid).toFixed(2)}</span>
+            <span class="block text-[10px] font-bold text-laserElectric">Ver detalle →</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateTotals() {
+      let oscar = 0, casa = 0, miguel = 0, cart = 0;
+      items.filter(i => i.store === currentStore && (i.status === 'to_buy' || i.status === 'in_cart')).forEach(item => {
+        const lineTotal = getItemLineTotal(item);
+        if (item.category === 'oscar') oscar += lineTotal;
+        if (item.category === 'casa') casa += lineTotal;
+        if (item.category === 'miguel') miguel += lineTotal;
+        if (item.status === 'in_cart') cart += lineTotal;
+      });
+      const currentStoreTotal = oscar + casa + miguel;
+
+      document.getElementById('totalOscar').textContent = `$${oscar.toFixed(2)}`;
+      document.getElementById('totalCasa').textContent = `$${casa.toFixed(2)}`;
+      document.getElementById('totalMiguel').textContent = `$${miguel.toFixed(2)}`;
+      document.getElementById('totalCart').textContent = `$${cart.toFixed(2)}`;
+      document.getElementById('totalStore').textContent = `$${currentStoreTotal.toFixed(2)}`;
+
+      let totalPS = 0, totalSS = 0, totalMK = 0;
+      let globalOscar = 0, globalCasa = 0, globalMiguel = 0, globalCart = 0;
+
+      items.filter(i => i.status === 'to_buy' || i.status === 'in_cart').forEach(item => {
+        const lineTotal = getItemLineTotal(item);
+        if (item.store === 'pricesmart') totalPS += lineTotal;
+        if (item.store === 'selectos') totalSS += lineTotal;
+        if (item.store === 'mercados') totalMK += lineTotal;
+
+        if (item.category === 'oscar') globalOscar += lineTotal;
+        if (item.category === 'casa') globalCasa += lineTotal;
+        if (item.category === 'miguel') globalMiguel += lineTotal;
+        if (item.status === 'in_cart') globalCart += lineTotal;
+      });
+
+      const grandTotalAll = totalPS + totalSS + totalMK;
+      document.getElementById('totalAllStores').textContent = `$${grandTotalAll.toFixed(2)}`;
+
+      document.getElementById('modalTotalPS').textContent = `$${totalPS.toFixed(2)}`;
+      document.getElementById('modalTotalSS').textContent = `$${totalSS.toFixed(2)}`;
+      document.getElementById('modalTotalMK').textContent = `$${totalMK.toFixed(2)}`;
+      document.getElementById('modalGlobalOscar').textContent = `$${globalOscar.toFixed(2)}`;
+      document.getElementById('modalGlobalCasa').textContent = `$${globalCasa.toFixed(2)}`;
+      document.getElementById('modalGlobalMiguel').textContent = `$${globalMiguel.toFixed(2)}`;
+      document.getElementById('modalGlobalCart').textContent = `$${globalCart.toFixed(2)}`;
+      document.getElementById('modalGrandTotal').textContent = `$${grandTotalAll.toFixed(2)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // CHECKOUT & INVOICE MODALS
+    function openCheckoutModal() {
+      const cartItems = items.filter(i => i.store === currentStore && i.status === 'in_cart');
+      if (cartItems.length === 0) {
+        showToast('No hay artículos en el carrito');
+        return;
+      }
+
+      const storeNames = { pricesmart: 'PriceSmart', selectos: 'Súper Selectos', mercados: 'Mercados' };
+      let oscar = 0, casa = 0, miguel = 0;
+      cartItems.forEach(it => {
+        const lineTotal = getItemLineTotal(it);
+        if (it.category === 'oscar') oscar += lineTotal;
+        if (it.category === 'casa') casa += lineTotal;
+        if (it.category === 'miguel') miguel += lineTotal;
+      });
+      const calcTotal = oscar + casa + miguel;
+
+      document.getElementById('checkoutStoreSubtitle').textContent = storeNames[currentStore];
+      document.getElementById('checkoutCountText').textContent = `${cartItems.length} ítem${cartItems.length === 1 ? '' : 's'}`;
+      document.getElementById('checkoutOscarText').textContent = `$${oscar.toFixed(2)}`;
+      document.getElementById('checkoutCasaText').textContent = `$${casa.toFixed(2)}`;
+      document.getElementById('checkoutMiguelText').textContent = `$${miguel.toFixed(2)}`;
+      document.getElementById('checkoutCalculatedTotal').textContent = `$${calcTotal.toFixed(2)}`;
+      document.getElementById('checkoutFinalAmountInput').value = calcTotal > 0 ? calcTotal.toFixed(2) : '';
+      document.getElementById('checkoutNoteInput').value = '';
+
+      document.getElementById('checkoutModal').classList.remove('hidden');
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkoutModal').classList.add('hidden');
+    }
+
+    function confirmCheckout() {
+      const cartItems = items.filter(i => i.store === currentStore && i.status === 'in_cart');
+      if (cartItems.length === 0) return;
+
+      let oscar = 0, casa = 0, miguel = 0;
+      cartItems.forEach(it => {
+        const lineTotal = getItemLineTotal(it);
+        if (it.category === 'oscar') oscar += lineTotal;
+        if (it.category === 'casa') casa += lineTotal;
+        if (it.category === 'miguel') miguel += lineTotal;
+      });
+      const calcTotal = oscar + casa + miguel;
+      const rawPaid = parseFloat(document.getElementById('checkoutFinalAmountInput').value);
+      const totalPaid = !isNaN(rawPaid) ? rawPaid : calcTotal;
+      const note = document.getElementById('checkoutNoteInput').value.trim();
+
+      if (calcTotal > 0 && Math.abs(totalPaid - calcTotal) > 0.01) {
+        const ratio = totalPaid / calcTotal;
+        oscar = +(oscar * ratio).toFixed(2);
+        casa = +(casa * ratio).toFixed(2);
+        miguel = +(miguel * ratio).toFixed(2);
+      } else if (calcTotal === 0 && totalPaid > 0) {
+        const counts = { oscar: 0, casa: 0, miguel: 0 };
+        cartItems.forEach(it => { if (counts[it.category] !== undefined) counts[it.category]++; });
+        if (counts.casa >= counts.oscar && counts.casa >= counts.miguel) casa = totalPaid;
+        else if (counts.oscar >= counts.miguel) oscar = totalPaid;
+        else miguel = totalPaid;
+      }
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('es-SV', {
+        weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      const invoice = {
+        id: Date.now(),
+        timestamp: now.toISOString(),
+        store: currentStore,
+        dateStr,
+        note,
+        totalPaid,
+        breakdown: { oscar, casa, miguel },
+        items: cartItems.map(it => ({
+          name: `${it.name} (${formatQtyBadge(it.qty, it.unit)})`,
+          category: it.category,
+          price: +getItemLineTotal(it).toFixed(2)
+        }))
+      };
+
+      invoices.unshift(invoice);
+
+      items.forEach(it => {
+        if (it.store === currentStore && it.status === 'in_cart') {
+          it.status = 'in_home';
+        }
+      });
+
+      closeCheckoutModal();
+      saveState();
+      showToast(`Factura guardada por $${totalPaid.toFixed(2)}`);
+      setView('invoices');
+    }
+
+    function openInvoiceDetail(invoiceId) {
+      const inv = invoices.find(x => x.id === invoiceId);
+      if (!inv) return;
+
+      const storeNames = { pricesmart: 'PriceSmart', selectos: 'Súper Selectos', mercados: 'Mercados' };
+      document.getElementById('invDetailStore').textContent = storeNames[inv.store] || inv.store;
+      document.getElementById('invDetailDate').textContent = `${inv.dateStr}${inv.note ? ' • ' + inv.note : ''}`;
+      document.getElementById('invDetailTotal').textContent = `$${Number(inv.totalPaid).toFixed(2)}`;
+
+      document.getElementById('invDetailItems').innerHTML = inv.items.map(it => `
+        <div class="bg-deepCard px-3.5 py-2.5 rounded-xl border border-deepBorder flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-white truncate">${escapeHtml(it.name)}</p>
+            <span class="text-[10px] uppercase font-bold text-blue-200/65">${escapeHtml(it.category)}</span>
+          </div>
+          <span class="text-xs font-extrabold text-goldBright shrink-0">$${Number(it.price).toFixed(2)}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('deleteInvoiceBtn').onclick = () => {
+        invoices = invoices.filter(x => x.id !== invoiceId);
+        closeInvoiceDetailModal();
+        saveState();
+        showToast('Factura eliminada');
+      };
+
+      document.getElementById('invoiceDetailModal').classList.remove('hidden');
+    }
+
+    function closeInvoiceDetailModal() {
+      document.getElementById('invoiceDetailModal').classList.add('hidden');
+    }
+
+    // EXPORT / IMPORT BACKUP
+    function exportBackup() {
+      const data = {
+        version: 'v11',
+        exportedAt: new Date().toISOString(),
+        items,
+        invoices
+      };
+      const json = JSON.stringify(data, null, 2);
+      const filename = `respaldo-compras-${new Date().toISOString().slice(0, 10)}.json`;
+      if (platformDownloads) {
+        platformDownloads.save({ filename, data: json })
+          .then(() => showToast('Respaldo descargado'))
+          .catch(() => showToast('Descarga cancelada'));
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(json)
+          .then(() => showToast('Respaldo copiado al portapapeles'))
+          .catch(() => tryDownload(json));
+      } else {
+        tryDownload(json);
+      }
+    }
+
+    function tryDownload(json) {
+      try {
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `respaldo-compras-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Respaldo descargado');
+      } catch (e) {
+        showToast('No se pudo exportar el respaldo');
+      }
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.items)) items = parsed.items.map(normalizeItemShape);
+          if (Array.isArray(parsed.invoices)) invoices = parsed.invoices;
+          saveState();
+          closeMenuModal();
+          showToast('Datos restaurados correctamente');
+        } catch (err) {
+          showToast('Archivo de respaldo inválido');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // GENERAL MODALS
+    function updateModalLinePreview() {
+      const rawQty = parseFloat(document.getElementById('itemQtyInput').value);
+      const qty = !isNaN(rawQty) && rawQty > 0 ? rawQty : 1;
+      const rawPrice = parseFloat(document.getElementById('itemPriceInput').value);
+      const unitPrice = !isNaN(rawPrice) && rawPrice > 0 ? rawPrice : 0;
+      document.getElementById('modalLineSubtotal').textContent = `$${(qty * unitPrice).toFixed(2)}`;
+    }
+
+    function openTotalsModal() {
+      updateTotals();
+      document.getElementById('totalsModal').classList.remove('hidden');
+    }
+
+    function closeTotalsModal() {
+      document.getElementById('totalsModal').classList.add('hidden');
+    }
+
+    function openAddModal() {
+      editingId = null;
+      document.getElementById('modalTitle').textContent = 'Agregar artículo';
+      document.getElementById('itemNameInput').value = '';
+      document.getElementById('itemQtyInput').value = '1';
+      document.getElementById('itemUnitInput').value = 'unidades';
+      document.getElementById('itemStoreInput').value = currentStore;
+      document.getElementById('itemCategoryInput').value = currentFilter === 'all' ? 'oscar' : currentFilter;
+      document.getElementById('itemPriceInput').value = '';
+      document.getElementById('itemStatusInput').value = currentView === 'home' ? 'in_home' : 'to_buy';
+      document.getElementById('deleteItemBtn').classList.add('hidden');
+      document.getElementById('clearPriceBtn').classList.add('hidden');
+      updateModalLinePreview();
+      document.getElementById('itemModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('itemNameInput').focus(), 80);
+    }
+
+    function openEditModal(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      editingId = id;
+      document.getElementById('modalTitle').textContent = 'Editar artículo';
+      document.getElementById('itemNameInput').value = item.name;
+      document.getElementById('itemQtyInput').value = item.qty !== undefined ? item.qty : 1;
+      document.getElementById('itemUnitInput').value = item.unit || 'unidades';
+      document.getElementById('itemStoreInput').value = item.store;
+      document.getElementById('itemCategoryInput').value = item.category;
+      document.getElementById('itemPriceInput').value = item.price !== null ? item.price : '';
+      document.getElementById('itemStatusInput').value = item.status;
+      document.getElementById('deleteItemBtn').classList.remove('hidden');
+      document.getElementById('clearPriceBtn').classList.toggle('hidden', item.price === null);
+      updateModalLinePreview();
+      document.getElementById('itemModal').classList.remove('hidden');
+    }
+
+    function closeItemModal() {
+      document.getElementById('itemModal').classList.add('hidden');
+    }
+
+    function saveItemModal() {
+      const name = document.getElementById('itemNameInput').value.trim();
+      const rawQty = parseFloat(document.getElementById('itemQtyInput').value);
+      const qty = !isNaN(rawQty) && rawQty > 0 ? rawQty : 1;
+      const unit = document.getElementById('itemUnitInput').value || 'unidades';
+      const store = document.getElementById('itemStoreInput').value;
+      const category = document.getElementById('itemCategoryInput').value;
+      const status = document.getElementById('itemStatusInput').value;
+      const rawPrice = document.getElementById('itemPriceInput').value.trim();
+      const price = rawPrice === '' ? null : parseFloat(rawPrice);
+
+      if (!name) {
+        showToast('Escribe el nombre del producto');
+        return;
+      }
+
+      if (editingId) {
+        const item = items.find(i => i.id === editingId);
+        if (item) {
+          item.name = name;
+          item.qty = qty;
+          item.unit = unit;
+          item.store = store;
+          item.category = category;
+          item.status = status;
+          item.price = isNaN(price) ? null : price;
+        }
+        showToast('Artículo actualizado');
+      } else {
+        items.unshift({
+          id: Date.now(),
+          store,
+          name,
+          qty,
+          unit,
+          category,
+          price: isNaN(price) ? null : price,
+          status
+        });
+        showToast('Artículo agregado');
+      }
+
+      closeItemModal();
+      saveState();
+    }
+
+    function clearCurrentPrice() {
+      if (!editingId) return;
+      const item = items.find(i => i.id === editingId);
+      if (item) {
+        item.price = null;
+        saveState();
+        showToast('Precio eliminado');
+      }
+      closeItemModal();
+    }
+
+    function deleteCurrentItem() {
+      if (!editingId) return;
+      quickDeleteItem(editingId);
+      closeItemModal();
+    }
+
+    function openMenuModal() {
+      document.getElementById('menuModal').classList.remove('hidden');
+    }
+
+    function closeMenuModal() {
+      document.getElementById('menuModal').classList.add('hidden');
+    }
+
+    function resetDefaultList() {
+      items = DEFAULT_ITEMS.map(normalizeItemShape);
+      saveState();
+      closeMenuModal();
+      showToast('Catálogo completo restaurado');
+    }
+
+    // VOICE RECOGNITION
+    let recognition = null;
+    let isListening = false;
+
+    function initSpeech() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return null;
+      const rec = new SpeechRecognition();
+      rec.lang = 'es-SV';
+      rec.interimResults = true;
+      rec.continuous = false;
+
+      rec.onstart = () => {
+        isListening = true;
+        document.getElementById('micFab').classList.add('mic-listening');
+        document.getElementById('micIcon').textContent = 'graphic_eq';
+        document.getElementById('voiceBanner').classList.remove('hidden');
+        document.getElementById('voiceStatusTitle').textContent = 'Escuchando comando...';
+        document.getElementById('voiceTranscript').textContent = 'Habla ahora...';
+      };
+
+      rec.onresult = (event) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        document.getElementById('voiceTranscript').textContent = `"${transcript}"`;
+        if (event.results[event.results.length - 1].isFinal) {
+          processVoiceCommand(transcript);
+        }
+      };
+
+      rec.onerror = (e) => {
+        document.getElementById('voiceStatusTitle').textContent = 'No se pudo escuchar';
+        document.getElementById('voiceTranscript').textContent = e.error === 'not-allowed'
+          ? 'Permiso de micrófono denegado. Ábrela desde HTTPS (Netlify).'
+          : 'Intenta hablar de nuevo.';
+        stopUIListening();
+      };
+
+      rec.onend = () => {
+        stopUIListening();
+      };
+
+      return rec;
+    }
+
+    function stopUIListening() {
+      isListening = false;
+      document.getElementById('micFab').classList.remove('mic-listening');
+      document.getElementById('micIcon').textContent = 'mic';
+    }
+
+    // ===== Integración con la plataforma Claude (dictado, descargas, app de escritorio) =====
+    let platformDictation = null;
+    let platformDownloads = null;
+    let dictationActive = false;
+    let dictationFinalText = '';
+
+    function useCap(name) {
+      try {
+        return (window.claude && window.claude.use) ? window.claude.use(name).catch(() => null) : Promise.resolve(null);
+      } catch (e) { return Promise.resolve(null); }
+    }
+
+    function setupDictation(d) {
+      platformDictation = d;
+      d.onPartial(({ text }) => {
+        document.getElementById('voiceTranscript').textContent = `"${(dictationFinalText + ' ' + text).trim()}"`;
+      });
+      d.onFinal(({ text }) => {
+        dictationFinalText = (dictationFinalText + ' ' + text).trim();
+        document.getElementById('voiceTranscript').textContent = `"${dictationFinalText}"`;
+        const cmd = dictationFinalText;
+        dictationFinalText = '';
+        d.stop().catch(() => {});
+        processVoiceCommand(cmd);
+      });
+      d.onState(({ state }) => {
+        if (state === 'listening') {
+          dictationActive = true;
+          isListening = true;
+          document.getElementById('micFab').classList.add('mic-listening');
+          document.getElementById('micIcon').textContent = 'graphic_eq';
+          document.getElementById('voiceBanner').classList.remove('hidden');
+          document.getElementById('voiceStatusTitle').textContent = 'Escuchando comando...';
+        } else if (state === 'idle') {
+          dictationActive = false;
+          stopUIListening();
+        }
+      });
+    }
+
+    function drawAppIcon() {
+      const c = document.createElement('canvas');
+      c.width = c.height = 256;
+      const g = c.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 256, 256);
+      grad.addColorStop(0, '#0A1E54');
+      grad.addColorStop(1, '#02050E');
+      g.fillStyle = grad;
+      g.beginPath(); g.roundRect(0, 0, 256, 256, 56); g.fill();
+      g.strokeStyle = '#007BFF'; g.lineWidth = 8;
+      g.beginPath(); g.roundRect(6, 6, 244, 244, 52); g.stroke();
+      // carrito
+      g.strokeStyle = '#2B95FF'; g.lineWidth = 14; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.beginPath();
+      g.moveTo(52, 72); g.lineTo(82, 72); g.lineTo(104, 160); g.lineTo(190, 160); g.lineTo(208, 98); g.lineTo(92, 98);
+      g.stroke();
+      g.fillStyle = '#FFB800';
+      g.beginPath(); g.arc(112, 192, 15, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(182, 192, 15, 0, Math.PI * 2); g.fill();
+      return c.toDataURL('image/png');
+    }
+
+    async function setupDesktop(desktop) {
+      if (!desktop) return;
+      if (desktop.app && desktop.app.dock) {
+        // Estamos dentro de la app instalada: ponerle su ícono
+        desktop.app.dock.setIcon(drawAppIcon()).catch(() => {});
+        return;
+      }
+      if (!desktop.install) return;
+      const section = document.getElementById('installAppSection');
+      const btn = document.getElementById('installAppBtn');
+      const label = document.getElementById('installAppLabel');
+      const text = document.getElementById('installAppText');
+      const offer = (state) => {
+        if (state === 'opened' || state === 'cancelled') return;
+        const canOpen = state === 'installed' && desktop.install.open;
+        if (canOpen || state === 'available') {
+          section.classList.remove('hidden');
+          label.textContent = canOpen ? 'Abrir app' : 'Instalar como app';
+          text.textContent = canOpen ? 'La app ya está instalada en esta computadora.' : 'Instala Compras como app con su propia ventana e ícono.';
+          btn.onclick = () => desktop.install[canOpen ? 'open' : 'request']().then(offer).catch(() => showToast('No se pudo completar'));
+        } else {
+          section.classList.add('hidden');
+        }
+      };
+      try { offer(await desktop.install.state()); } catch (e) {}
+    }
+
+    useCap('dictation').then(d => { if (d) setupDictation(d); });
+    useCap('downloads').then(d => { platformDownloads = d || null; });
+    useCap('desktop').then(setupDesktop);
+
+    function toggleVoice() {
+      if (platformDictation) {
+        if (dictationActive) {
+          platformDictation.stop().catch(() => {});
+        } else {
+          dictationFinalText = '';
+          document.getElementById('voiceBanner').classList.remove('hidden');
+          document.getElementById('voiceTranscript').textContent = 'Habla ahora...';
+          platformDictation.start().catch((err) => {
+            const code = String((err && (err.code || err.message)) || '');
+            document.getElementById('voiceStatusTitle').textContent = 'No se pudo escuchar';
+            document.getElementById('voiceTranscript').textContent = code.includes('not_granted')
+              ? 'Permiso de micrófono denegado.'
+              : 'Intenta de nuevo.';
+            stopUIListening();
+          });
+        }
+        return;
+      }
+      if (!recognition) recognition = initSpeech();
+      if (!recognition) {
+        showToast('Voz no disponible en este navegador o visor');
+        return;
+      }
+      if (isListening) {
+        recognition.stop();
+      } else {
+        try {
+          recognition.start();
+        } catch (err) {
+          recognition.stop();
+        }
+      }
+    }
+
+    function stopVoice() {
+      if (platformDictation && dictationActive) platformDictation.stop().catch(() => {});
+      if (recognition && isListening) recognition.stop();
+      document.getElementById('voiceBanner').classList.add('hidden');
+    }
+
+    function normalizeText(str) {
+      return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    }
+
+    function findBestItemMatch(query, preferredStore = null) {
+      const q = normalizeText(query);
+      if (!q) return null;
+      const storeToUse = preferredStore || currentStore;
+      const storePool = items.filter(i => i.store === storeToUse);
+      let exact = storePool.find(i => normalizeText(i.name) === q) || items.find(i => normalizeText(i.name) === q);
+      if (exact) return exact;
+      let partial = storePool.find(i => normalizeText(i.name).includes(q) || q.includes(normalizeText(i.name)))
+                 || items.find(i => normalizeText(i.name).includes(q) || q.includes(normalizeText(i.name)));
+      return partial || null;
+    }
+
+    function extractPrice(text) {
+      const match = text.match(/\$\s*(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s*(?:dolares|dolar|usd)/i);
+      if (match) {
+        return parseFloat((match[1] || match[2]).replace(',', '.'));
+      }
+      return null;
+    }
+
+    function extractQtyAndUnit(text) {
+      const norm = normalizeText(text);
+      const unitMatch = norm.match(/(\d+(?:[.,]\d+)?)\s*(libras?|libra|lbs?|lb|botellas?|botella|paquetes?|paquete|bolsas?|bolsa|galones?|galon|litros?|litro|cajas?|caja|unidades?|unidad|uds?)/);
+      if (unitMatch) {
+        const qty = parseFloat(unitMatch[1].replace(',', '.')) || 1;
+        const rawU = unitMatch[2];
+        let unit = 'unidades';
+        if (/^lb/.test(rawU)) unit = 'lb';
+        else if (/^botella/.test(rawU)) unit = 'botella';
+        else if (/^paquete/.test(rawU)) unit = 'paquete';
+        else if (/^bolsa/.test(rawU)) unit = 'bolsa';
+        else if (/^galon/.test(rawU)) unit = 'galón';
+        else if (/^litro/.test(rawU)) unit = 'litro';
+        else if (/^caja/.test(rawU)) unit = 'caja';
+        return { qty, unit, matchedPhrase: unitMatch[0] };
+      }
+      return { qty: 1, unit: 'unidades', matchedPhrase: null };
+    }
+
+    function processVoiceCommand(rawText) {
+      const text = rawText.trim();
+      const norm = normalizeText(text);
+      const statusTitle = document.getElementById('voiceStatusTitle');
+
+      let explicitStore = null;
+      if (/\b(selectos|super selectos)\b/.test(norm)) explicitStore = 'selectos';
+      if (/\b(pricesmart|price smart)\b/.test(norm)) explicitStore = 'pricesmart';
+      if (/\b(mercados|mercado)\b/.test(norm)) explicitStore = 'mercados';
+
+      if (/^(cambia|ir|abre|ver|pasa|muestra).*(inventario|casa)/.test(norm)) {
+        setView('home');
+        statusTitle.textContent = 'Vista: Inventario en Casa';
+        return;
+      }
+      if (/^(cambia|ir|abre|ver|pasa|muestra).*(lista|super|compras)/.test(norm)) {
+        setView('shop');
+        statusTitle.textContent = 'Vista: Lista de Súper';
+        return;
+      }
+      if (/^(cambia|ir|abre|ver|pasa|muestra).*(factura|facturas|gastos|estadisticas)/.test(norm)) {
+        setView('invoices');
+        statusTitle.textContent = 'Vista: Gastos y Estadísticas';
+        return;
+      }
+
+      if (/^(cambia|ir|abre|ver|pasa|muestra).*(selectos|pricesmart|price smart|mercados|mercado)/.test(norm)) {
+        if (explicitStore) {
+          setStore(explicitStore);
+          statusTitle.textContent = `Tienda: ${explicitStore}`;
+          return;
+        }
+      }
+
+      if (/(quita|elimina|borra|remueve).*(precio)/.test(norm)) {
+        const targetName = norm
+          .replace(/.*precio\s*(de|del|a|al)?\s*/i, '')
+          .replace(/\b(de|en)\s+(selectos|super selectos|pricesmart|price smart|mercados|mercado)\b/g, '')
+          .trim();
+        const found = findBestItemMatch(targetName, explicitStore);
+        if (found) {
+          found.price = null;
+          saveState();
+          statusTitle.textContent = `Precio quitado a ${found.name}`;
+          showToast(`Precio eliminado de ${found.name}`);
+          return;
+        }
+      }
+
+      if (/(pon|ponle|asigna|cambia|actualiza|precio)/.test(norm) && !/^(agrega|anade|mete)/.test(norm)) {
+        const price = extractPrice(norm) ?? parseFloat((norm.match(/(\d+(?:[.,]\d+)?)/) || [])[1] || 'NaN');
+        if (!isNaN(price)) {
+          let cleaned = norm
+            .replace(/(ponle|pon|asigna|cambia|actualiza|el|precio|de|a|al|por|dolares|dolar|\$)/g, ' ')
+            .replace(/\b(selectos|super selectos|pricesmart|price smart|mercados|mercado)\b/g, ' ')
+            .replace(/\d+(?:[.,]\d+)?/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+          const found = findBestItemMatch(cleaned, explicitStore);
+          if (found) {
+            found.price = price;
+            saveState();
+            statusTitle.textContent = `Precio unitario: ${found.name} ($${price.toFixed(2)})`;
+            showToast(`${found.name}: $${price.toFixed(2)} c/u`);
+            return;
+          }
+        }
+      }
+
+      if (/^(falta|faltan|no hay|se acabo|se acabaron|pedir|anotar)/.test(norm)) {
+        const { qty, unit } = extractQtyAndUnit(norm);
+        const targetName = norm
+          .replace(/^(falta|faltan|no hay|se acabo|se acabaron|pedir|anotar)\s*(el|la|los|las)?\s*/i, '')
+          .replace(/\d+(?:[.,]\d+)?\s*(libras?|libra|lbs?|lb|botellas?|botella|paquetes?|paquete|bolsas?|bolsa|galones?|galon|litros?|litro|cajas?|caja|unidades?|unidad|uds?)?\s*(de)?/gi, '')
+          .trim();
+        const found = findBestItemMatch(targetName, explicitStore);
+        if (found) {
+          found.qty = qty;
+          found.unit = unit;
+          found.status = 'to_buy';
+          saveState();
+          statusTitle.textContent = `A lista de súper: ${found.name} (${formatQtyBadge(qty, unit)})`;
+          showToast(`"${found.name}" (${formatQtyBadge(qty, unit)}) agregado a Lista Súper`);
+          return;
+        }
+      }
+
+      if (/^(si hay|tenemos|hay en casa|ya hay)/.test(norm)) {
+        const targetName = norm.replace(/^(si hay|tenemos|hay en casa|ya hay)\s*(el|la|los|las)?\s*/i, '').trim();
+        const found = findBestItemMatch(targetName, explicitStore);
+        if (found) {
+          found.status = 'in_home';
+          saveState();
+          statusTitle.textContent = `En casa: ${found.name}`;
+          showToast(`"${found.name}" marcado en casa`);
+          return;
+        }
+      }
+
+      if (/^(tacha|marca|chequea|listo|carrito|ya tengo|ya agarre)/.test(norm)) {
+        const targetName = norm.replace(/^(tacha|marca|chequea|listo|al carrito|en el carrito|ya tengo|ya agarre)\s*/i, '').trim();
+        const found = findBestItemMatch(targetName, explicitStore);
+        if (found) {
+          found.status = 'in_cart';
+          saveState();
+          statusTitle.textContent = `En el carrito: ${found.name}`;
+          showToast(`"${found.name}" al carrito`);
+          return;
+        }
+      }
+
+      if (/^(desmarca|destacha|quita del carrito|saca del carrito)/.test(norm)) {
+        const targetName = norm.replace(/^(desmarca|destacha|quita del carrito|saca del carrito)\s*/i, '').trim();
+        const found = findBestItemMatch(targetName, explicitStore);
+        if (found) {
+          found.status = 'to_buy';
+          saveState();
+          statusTitle.textContent = `Pendiente: ${found.name}`;
+          showToast(`"${found.name}" pendiente en lista`);
+          return;
+        }
+      }
+
+      if (/^(elimina|borra|quitar|quita|remueve|saca|ya no ocupo|no ocupo|ya no necesito|no necesito|ya no uso|no uso|no quiero|descarta)/.test(norm)) {
+        const targetName = norm
+          .replace(/^(elimina|borra|quitar|quita|remueve|saca|ya no ocupo|no ocupo|ya no necesito|no necesito|ya no uso|no uso|no quiero|descarta)\s*(el|la|los|las|un|una)?\s*/i, '')
+          .replace(/\b(de la lista|del listado|de selectos|de super selectos|de pricesmart|de price smart|de mercados|del mercado|porque no lo uso|que no utilizo|que no uso)\b/g, '')
+          .trim();
+        const found = findBestItemMatch(targetName, explicitStore);
+        if (found) {
+          lastDeletedItems = [found];
+          items = items.filter(i => i.id !== found.id);
+          saveState();
+          statusTitle.textContent = `Eliminado: ${found.name}`;
+          showToast(`Removido: ${found.name}`, true);
+          return;
+        } else {
+          statusTitle.textContent = `No encontré "${targetName}"`;
+          return;
+        }
+      }
+
+      let store = explicitStore || currentStore;
+      let category = currentFilter === 'all' ? 'oscar' : currentFilter;
+      if (/\b(en|a|para|de)\s+(la\s+)?casa\b/.test(norm)) category = 'casa';
+      if (/\b(en|a|para|de)\s+(oscar|mio|personal)\b/.test(norm)) category = 'oscar';
+      if (/\b(en|a|para|de)\s+miguel\b/.test(norm)) category = 'miguel';
+
+      const price = extractPrice(norm);
+      const { qty, unit } = extractQtyAndUnit(norm);
+      let newName = text
+        .replace(/^(agrega|añade|anade|mete|poner|pon|necesito|ocupo)\s+/i, '')
+        .replace(/\b(en|a|para|del|de)\s+(el\s+|los\s+)?(súper\s+selectos|super\s+selectos|selectos|pricesmart|price\s+smart|mercados|mercado)\b/gi, '')
+        .replace(/\b(en|a|para|de)\s+(la\s+)?(casa|óscar|oscar|mío|mio|personal|miguel)\b/gi, '')
+        .replace(/\b(por|a|de|precio)\s*\$?\s*\d+(?:[.,]\d+)?\s*(dólares|dolares|usd)?/gi, '')
+        .replace(/\d+(?:[.,]\d+)?\s*(libras?|libra|lbs?|lb|botellas?|botella|paquetes?|paquete|bolsas?|bolsa|galones?|galon|litros?|litro|cajas?|caja|unidades?|unidad|uds?)?\s*(de)?/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (newName.length > 1) {
+        newName = newName.charAt(0).toUpperCase() + newName.slice(1);
+        items.unshift({
+          id: Date.now(),
+          store,
+          name: newName,
+          qty,
+          unit,
+          category,
+          price: price,
+          status: 'to_buy'
+        });
+        if (store !== currentStore) setStore(store);
+        else saveState();
+        const storeNames = { selectos: 'Selectos', pricesmart: 'PriceSmart', mercados: 'Mercados' };
+        statusTitle.textContent = `Agregado (${formatQtyBadge(qty, unit)}) en ${storeNames[store]}: ${newName}`;
+        showToast(`Agregado: ${newName} (${formatQtyBadge(qty, unit)})`);
+      } else {
+        statusTitle.textContent = 'No entendí el comando';
+      }
+    }
+
+    function initApp() {
+      setStore('pricesmart');
+      setFilter('all');
+      setStatsPeriod('week');
+      setView('shop');
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
