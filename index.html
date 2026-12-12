@@ -3,10 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#02050E">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <title>Compras • Inventario, Súper & Estadísticas</title>
   <meta name="claude:search" content="App de lista de compras en español con tres vistas: inventario en casa, lista del súper con carrito y estadísticas de gastos. Se marcan productos faltantes, se pasan al carrito, se registran facturas por tienda y segmento. Diseño oscuro azul neón, estilo app móvil; similar a una lista de supermercado o rastreador de gastos.">
-  <script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,600,1,0" rel="stylesheet" />
@@ -179,15 +185,18 @@
       <!-- STORE & FILTER CONTROLS -->
       <div id="catalogControls">
         <div class="grid grid-cols-3 bg-deepSurface p-1 rounded-2xl border border-deepBorder mb-2.5 gap-1">
-          <button onclick="setStore('pricesmart')" id="store-pricesmart" class="py-1.5 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <button onclick="setStore('pricesmart')" id="store-pricesmart" class="py-1.5 px-1 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1">
+            <span class="material-symbols-rounded text-base">warehouse</span>
             <span class="truncate">PriceSmart</span>
             <span id="badge-store-pricesmart" class="text-[11px] px-1.5 py-0.5 rounded-full shrink-0">15</span>
           </button>
-          <button onclick="setStore('selectos')" id="store-selectos" class="py-1.5 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <button onclick="setStore('selectos')" id="store-selectos" class="py-1.5 px-1 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1">
+            <span class="material-symbols-rounded text-base">shopping_basket</span>
             <span class="truncate">Selectos</span>
             <span id="badge-store-selectos" class="text-[11px] px-1.5 py-0.5 rounded-full shrink-0">23</span>
           </button>
-          <button onclick="setStore('mercados')" id="store-mercados" class="py-1.5 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <button onclick="setStore('mercados')" id="store-mercados" class="py-1.5 px-1 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1">
+            <span class="material-symbols-rounded text-base">storefront</span>
             <span class="truncate">Mercados</span>
             <span id="badge-store-mercados" class="text-[11px] px-1.5 py-0.5 rounded-full shrink-0">21</span>
           </button>
@@ -284,7 +293,12 @@
             <span class="material-symbols-rounded text-base text-laserElectric">checklist</span>
             <span>Por comprar en tienda</span>
           </h2>
-          <span class="text-xs font-bold bg-navyBtn border border-laserBlue text-white px-3 py-0.5 rounded-full" id="pendingBadge">0</span>
+          <div class="flex items-center gap-2">
+            <button onclick="openShareModal()" class="flex items-center gap-1 text-[11px] font-bold text-emeraldNeon bg-navyBtn border border-emeraldNeon/60 px-2.5 py-0.5 rounded-full">
+              <span class="material-symbols-rounded text-sm">share</span><span>Compartir</span>
+            </button>
+            <span class="text-xs font-bold bg-navyBtn border border-laserBlue text-white px-3 py-0.5 rounded-full" id="pendingBadge">0</span>
+          </div>
         </div>
         <div id="pendingList" class="space-y-2.5"></div>
       </section>
@@ -696,6 +710,11 @@
         </ul>
       </div>
 
+      <button onclick="openShareModal()" class="w-full py-3 px-4 rounded-2xl bg-navyBtn hover:bg-navyBtnHover emerald-outline text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+        <span class="material-symbols-rounded text-base text-emeraldNeon">share</span>
+        <span>Compartir lista (WhatsApp)</span>
+      </button>
+
       <div id="installAppSection" class="hidden bg-deepCard p-4 rounded-2xl laser-outline space-y-2.5">
         <p class="text-xs font-extrabold text-laserElectric uppercase tracking-wider">App de escritorio</p>
         <p class="text-[11px] text-blue-200/65 leading-snug" id="installAppText">Instala Compras como app con su propia ventana e ícono.</p>
@@ -713,11 +732,10 @@
             <span class="material-symbols-rounded text-base text-goldIntense">download</span>
             <span>Exportar</span>
           </button>
-          <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-navyBtn hover:bg-navyBtnHover laser-outline-subtle text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+          <button onclick="openImportModal()" class="py-2.5 px-3 rounded-xl bg-navyBtn hover:bg-navyBtnHover laser-outline-subtle text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
             <span class="material-symbols-rounded text-base text-laserElectric">upload</span>
             <span>Importar</span>
-            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
-          </label>
+          </button>
         </div>
       </div>
 
@@ -726,6 +744,118 @@
           <span class="material-symbols-rounded text-base text-laserElectric">restart_alt</span>
           <span>Restaurar catálogo completo (mantiene facturas)</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL: IMPORTAR LISTAS / GASTOS -->
+  <div id="importModal" class="hidden fixed inset-0 z-50 bg-voidBlack/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-deepSurface laser-outline w-full max-w-md rounded-3xl p-6 space-y-3.5 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-white">Importar</h3>
+        <button onclick="closeImportModal()" class="w-8 h-8 rounded-full bg-navyBtn border border-laserBlue/50 text-white hover:bg-navyBtnHover flex items-center justify-center">
+          <span class="material-symbols-rounded text-lg">close</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 bg-deepCard p-1 rounded-2xl border border-deepBorder gap-1">
+        <button onclick="setImportType('items')" id="imp-items" class="py-2 rounded-xl text-xs font-bold transition">Productos</button>
+        <button onclick="setImportType('expenses')" id="imp-expenses" class="py-2 rounded-xl text-xs font-bold transition">Gastos</button>
+        <button onclick="setImportType('backup')" id="imp-backup" class="py-2 rounded-xl text-xs font-bold transition">Respaldo</button>
+      </div>
+
+      <div id="impStoreRow" class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-blue-100 mb-1">Tienda</label>
+          <select id="impStore" class="w-full bg-deepCard text-white px-3 py-2.5 rounded-2xl border border-deepBorder text-sm font-medium">
+            <option value="pricesmart">PriceSmart</option>
+            <option value="selectos">Súper Selectos</option>
+            <option value="mercados">Mercados</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-blue-100 mb-1">Segmento</label>
+          <select id="impCategory" class="w-full bg-deepCard text-white px-3 py-2.5 rounded-2xl border border-deepBorder text-sm font-medium">
+            <option value="casa">Casa</option>
+            <option value="oscar">Oscar</option>
+            <option value="miguel">Miguel</option>
+          </select>
+        </div>
+      </div>
+
+      <label id="impMissingRow" class="flex items-center gap-2 text-xs text-blue-100 font-semibold">
+        <input id="impMarkMissing" type="checkbox" checked class="w-4 h-4 accent-blue-500" />
+        Marcar como faltante (pasa a Lista Súper)
+      </label>
+
+      <div>
+        <label class="block text-xs font-bold text-blue-100 mb-1">Pega tu lista o carga un archivo</label>
+        <textarea id="impText" rows="8" class="w-full bg-deepCard text-white placeholder-blue-200/45 px-3.5 py-3 rounded-2xl border border-deepBorder focus:outline-none focus:border-laserBlue text-xs font-medium leading-relaxed" style="font-family:ui-monospace,monospace"></textarea>
+        <p id="impHint" class="text-[11px] text-blue-200/65 mt-1 leading-snug"></p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-navyBtn hover:bg-navyBtnHover laser-outline-subtle text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+          <span class="material-symbols-rounded text-base text-laserElectric">upload_file</span>
+          <span>Cargar archivo</span>
+          <input type="file" accept=".txt,.csv,.tsv,.json,text/plain,text/csv,application/json" onchange="loadImportFile(event)" class="hidden" />
+        </label>
+        <button onclick="runImport()" class="py-2.5 px-3 rounded-xl bg-emeraldNavy emerald-outline text-white text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
+          <span class="material-symbols-rounded text-base text-emeraldNeon">check_circle</span>
+          <span>Importar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL: COMPARTIR LISTA (WHATSAPP) -->
+  <div id="shareModal" class="hidden fixed inset-0 z-50 bg-voidBlack/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-deepSurface laser-outline w-full max-w-md rounded-3xl p-6 space-y-3.5 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">Compartir lista</h3>
+          <p class="text-xs text-laserGlow font-medium">Lista para pegar en WhatsApp</p>
+        </div>
+        <button onclick="closeShareModal()" class="w-8 h-8 rounded-full bg-navyBtn border border-laserBlue/50 text-white hover:bg-navyBtnHover flex items-center justify-center">
+          <span class="material-symbols-rounded text-lg">close</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-blue-100 mb-1">Tienda</label>
+          <select id="shareScope" onchange="refreshShareText()" class="w-full bg-deepCard text-white px-3 py-2.5 rounded-2xl border border-deepBorder text-sm font-medium">
+            <option value="all">Todas</option>
+            <option value="pricesmart">PriceSmart</option>
+            <option value="selectos">Súper Selectos</option>
+            <option value="mercados">Mercados</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-blue-100 mb-1">Persona</label>
+          <select id="sharePerson" onchange="refreshShareText()" class="w-full bg-deepCard text-white px-3 py-2.5 rounded-2xl border border-deepBorder text-sm font-medium">
+            <option value="all">Todas</option>
+            <option value="oscar">Oscar</option>
+            <option value="casa">Casa</option>
+            <option value="miguel">Miguel</option>
+          </select>
+        </div>
+      </div>
+      <label class="flex items-center gap-2 text-xs text-blue-100 font-semibold">
+        <input id="shareCart" type="checkbox" onchange="refreshShareText()" class="w-4 h-4 accent-blue-500" />
+        Incluir lo que ya está en el carrito
+      </label>
+      <textarea id="shareText" rows="12" class="w-full bg-deepCard text-white px-3.5 py-3 rounded-2xl border border-deepBorder focus:outline-none focus:border-laserBlue text-xs font-medium leading-relaxed" style="font-family:ui-monospace,monospace"></textarea>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="copyShareText()" class="py-2.5 px-3 rounded-xl bg-navyBtn hover:bg-navyBtnHover gold-outline text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+          <span class="material-symbols-rounded text-base text-goldIntense">content_copy</span>
+          <span>Copiar</span>
+        </button>
+        <a id="shareWaLink" href="#" target="_blank" rel="noopener" class="py-2.5 px-3 rounded-xl bg-emeraldNavy emerald-outline text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+          <span class="material-symbols-rounded text-base text-emeraldNeon">send</span>
+          <span>Abrir WhatsApp</span>
+        </a>
       </div>
     </div>
   </div>
@@ -1842,6 +1972,297 @@
       reader.readAsText(file);
     }
 
+
+    // ===== IMPORTAR (productos, gastos, respaldo) =====
+    let importType = 'items';
+    const IMPORT_HINTS = {
+      items: 'Una línea por producto. Ejemplos:\n2 lb quesillo $2.10\nArroz\nAceite, 1, galón, 8.50, pricesmart, casa\nCon CSV puedes usar encabezados: nombre, cantidad, unidad, precio, tienda, segmento.',
+      expenses: 'Una línea por compra: fecha, tienda, total, nota.\nEjemplo: 05/12/2026, pricesmart, 84.30, Tarjeta',
+      backup: 'Pega o carga el archivo .json que exportaste desde esta app. Reemplaza productos y facturas actuales.'
+    };
+
+    function setImportType(t) {
+      importType = t;
+      ['items', 'expenses', 'backup'].forEach(k => {
+        const el = document.getElementById('imp-' + k);
+        el.className = 'py-2 rounded-xl text-xs font-bold transition ' + (k === t ? 'acc-active' : 'acc-idle');
+        el.style.setProperty('--acc', '#2B95FF');
+      });
+      document.getElementById('impStoreRow').classList.toggle('hidden', t === 'backup');
+      document.getElementById('impMissingRow').classList.toggle('hidden', t !== 'items');
+      const ta = document.getElementById('impText');
+      ta.placeholder = IMPORT_HINTS[t];
+      document.getElementById('impHint').textContent = t === 'items' ? 'Si no indicas tienda o segmento en la línea, se usan los de arriba.' : (t === 'expenses' ? 'Si la línea no trae tienda, se usa la de arriba. El total se asigna al segmento elegido.' : '');
+    }
+
+    function openImportModal() {
+      closeMenuModal();
+      document.getElementById('impStore').value = currentStore;
+      document.getElementById('impCategory').value = currentFilter === 'all' ? 'casa' : currentFilter;
+      document.getElementById('impText').value = '';
+      setImportType('items');
+      document.getElementById('importModal').classList.remove('hidden');
+    }
+
+    function closeImportModal() {
+      document.getElementById('importModal').classList.add('hidden');
+    }
+
+    function loadImportFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = String(e.target.result || '');
+        document.getElementById('impText').value = text;
+        if (/\.json$/i.test(file.name)) {
+          try { const j = JSON.parse(text); if (j && (j.items || j.invoices)) setImportType('backup'); } catch (err) {}
+        }
+        showToast(`Archivo cargado: ${file.name}`);
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function mapUnit(raw) {
+      const r = normalizeText(raw || '');
+      if (/^(lb|libra)/.test(r)) return 'lb';
+      if (/^botella/.test(r)) return 'botella';
+      if (/^paquete/.test(r)) return 'paquete';
+      if (/^bolsa/.test(r)) return 'bolsa';
+      if (/^galon/.test(r)) return 'galón';
+      if (/^litro/.test(r)) return 'litro';
+      if (/^caja/.test(r)) return 'caja';
+      return 'unidades';
+    }
+    function mapStore(raw) {
+      const r = normalizeText(raw || '');
+      if (/price/.test(r)) return 'pricesmart';
+      if (/selecto/.test(r)) return 'selectos';
+      if (/mercad/.test(r)) return 'mercados';
+      return null;
+    }
+    function mapSegment(raw) {
+      const r = normalizeText(raw || '');
+      if (/oscar|mio|personal/.test(r)) return 'oscar';
+      if (/miguel/.test(r)) return 'miguel';
+      if (/casa/.test(r)) return 'casa';
+      return null;
+    }
+    function toNum(s) {
+      if (s === undefined || s === null) return null;
+      const n = parseFloat(String(s).replace(/[$\s]/g, '').replace(',', '.'));
+      return isNaN(n) ? null : n;
+    }
+    function detectDelim(line) {
+      if (line.includes('\t')) return '\t';
+      if (line.includes(';')) return ';';
+      if (line.includes(',')) return ',';
+      return null;
+    }
+    function splitFields(line, d) {
+      return line.split(d).map(x => x.trim().replace(/^"(.*)"$/, '$1'));
+    }
+
+    function parseItemLines(text, defStore, defCat) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const out = [];
+      let cols = null;
+      lines.forEach((raw, idx) => {
+        const line = raw.replace(/^[-•*\[\]xX☐☑✓\s]+(?=\S)/, m => /[-•*☐☑✓\[\]]/.test(m) ? '' : m);
+        const d = detectDelim(line);
+        if (d) {
+          const f = splitFields(line, d);
+          if (idx === 0 && f.some(x => /^(nombre|producto|articulo|artículo|item)$/i.test(x))) {
+            cols = {};
+            f.forEach((x, i) => {
+              const n = normalizeText(x);
+              if (/nombre|producto|articulo|item/.test(n)) cols.name = i;
+              else if (/cantidad|qty|cant/.test(n)) cols.qty = i;
+              else if (/unidad/.test(n)) cols.unit = i;
+              else if (/precio|price/.test(n)) cols.price = i;
+              else if (/tienda|super|store/.test(n)) cols.store = i;
+              else if (/segmento|persona|categoria/.test(n)) cols.cat = i;
+            });
+            return;
+          }
+          const c = cols || { name: 0, qty: 1, unit: 2, price: 3, store: 4, cat: 5 };
+          const name = (f[c.name] || '').trim();
+          if (!name) return;
+          const qty = toNum(f[c.qty]);
+          out.push({
+            name, qty: qty && qty > 0 ? qty : 1, unit: mapUnit(f[c.unit]),
+            price: toNum(f[c.price]),
+            store: mapStore(f[c.store]) || defStore, category: mapSegment(f[c.cat]) || defCat
+          });
+          return;
+        }
+        const m = line.match(/^(?:(\d+(?:[.,]\d+)?)\s*(libras?|lbs?|lb|botellas?|paquetes?|bolsas?|galon(?:es)?|galón|litros?|cajas?|unidades?|uds?)?\s+(?:de\s+)?)?(.+?)(?:\s+(?:a|por|\$)\s*\$?\s*(\d+(?:[.,]\d+)?))?\s*$/i);
+        if (!m) return;
+        let name = m[3].replace(/\s*\$\s*(\d+(?:[.,]\d+)?)\s*$/, '').trim();
+        let price = toNum(m[4]);
+        const tail = raw.match(/\$\s*(\d+(?:[.,]\d+)?)\s*$/);
+        if (price === null && tail) price = toNum(tail[1]);
+        if (!name) return;
+        out.push({ name, qty: toNum(m[1]) || 1, unit: mapUnit(m[2]), price, store: defStore, category: defCat });
+      });
+      return out;
+    }
+
+    function parseDateLoose(s) {
+      if (!s) return new Date();
+      const m = String(s).trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+      if (m) {
+        let y = +m[3]; if (y < 100) y += 2000;
+        return new Date(y, +m[2] - 1, +m[1], 12, 0, 0);
+      }
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? new Date() : d;
+    }
+
+    function parseExpenseLines(text, defStore, defCat) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const out = [];
+      lines.forEach((line, idx) => {
+        const d = detectDelim(line);
+        if (!d) return;
+        const f = splitFields(line, d);
+        if (idx === 0 && f.some(x => /^(fecha|date)$/i.test(x))) return;
+        const total = toNum(f[2]) ?? toNum(f[1]);
+        if (total === null) return;
+        out.push({ date: parseDateLoose(f[0]), store: mapStore(f[1]) || defStore, total, note: (f[3] || '').trim(), category: defCat });
+      });
+      return out;
+    }
+
+    function runImport() {
+      const text = document.getElementById('impText').value.trim();
+      if (!text) { showToast('Pega o carga algo primero'); return; }
+      const defStore = document.getElementById('impStore').value;
+      const defCat = document.getElementById('impCategory').value;
+
+      if (importType === 'backup') {
+        try {
+          const parsed = JSON.parse(text);
+          if (Array.isArray(parsed.items)) items = parsed.items.map(normalizeItemShape);
+          if (Array.isArray(parsed.invoices)) invoices = parsed.invoices;
+          saveState(); closeImportModal(); showToast('Respaldo restaurado');
+        } catch (e) { showToast('Respaldo inválido'); }
+        return;
+      }
+
+      if (importType === 'items') {
+        const parsed = parseItemLines(text, defStore, defCat);
+        if (parsed.length === 0) { showToast('No encontré productos'); return; }
+        const markMissing = document.getElementById('impMarkMissing').checked;
+        let added = 0, updated = 0;
+        parsed.forEach((p, i) => {
+          const key = normalizeText(p.name);
+          const existing = items.find(it => it.store === p.store && normalizeText(it.name) === key);
+          if (existing) {
+            existing.qty = p.qty; existing.unit = p.unit;
+            if (p.price !== null) existing.price = p.price;
+            if (markMissing) existing.status = 'to_buy';
+            updated++;
+          } else {
+            items.unshift({ id: Date.now() + i, store: p.store, name: p.name.charAt(0).toUpperCase() + p.name.slice(1), qty: p.qty, unit: p.unit, category: p.category, price: p.price, status: markMissing ? 'to_buy' : 'in_home' });
+            added++;
+          }
+        });
+        saveState(); closeImportModal();
+        showToast(`${added} nuevos, ${updated} actualizados`);
+        return;
+      }
+
+      const exp = parseExpenseLines(text, defStore, defCat);
+      if (exp.length === 0) { showToast('No encontré gastos'); return; }
+      exp.forEach((e, i) => {
+        const breakdown = { oscar: 0, casa: 0, miguel: 0 };
+        breakdown[e.category] = e.total;
+        invoices.push({
+          id: e.date.getTime() + i,
+          timestamp: e.date.toISOString(),
+          store: e.store,
+          dateStr: e.date.toLocaleDateString('es-SV', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }),
+          note: e.note,
+          totalPaid: e.total,
+          breakdown,
+          items: []
+        });
+      });
+      invoices.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      saveState(); closeImportModal();
+      showToast(`${exp.length} gastos importados`);
+    }
+
+
+    // ===== COMPARTIR LISTA (WHATSAPP) =====
+    function buildShareText() {
+      const scope = document.getElementById('shareScope').value;
+      const person = document.getElementById('sharePerson').value;
+      const withCart = document.getElementById('shareCart').checked;
+      const stores = [
+        { key: 'mercados', label: 'Mercados', emoji: '🥬' },
+        { key: 'pricesmart', label: 'PriceSmart', emoji: '🏬' },
+        { key: 'selectos', label: 'Súper Selectos', emoji: '🛒' }
+      ].filter(s => scope === 'all' || scope === s.key);
+      const money = n => `$${n.toFixed(2)}`;
+      const d = new Date().toLocaleDateString('es-SV', { weekday: 'long', day: 'numeric', month: 'long' });
+      let out = [`*Lista del súper* — ${d}`];
+      let grand = 0, count = 0;
+      stores.forEach(s => {
+        const list = items.filter(i => i.store === s.key
+          && (i.status === 'to_buy' || (withCart && i.status === 'in_cart'))
+          && (person === 'all' || i.category === person));
+        if (!list.length) return;
+        let sub = 0;
+        out.push('', `${s.emoji} *${s.label}*`);
+        list.forEach(i => {
+          const line = getItemLineTotal(i);
+          sub += line;
+          const q = Number(i.qty) || 1;
+          const qtyTxt = (i.unit === 'unidades' && q === 1) ? '' : `${formatQtyBadge(q, i.unit)} `;
+          const hasPrice = i.price !== null && i.price !== undefined && !isNaN(Number(i.price));
+          let price = '';
+          if (hasPrice) price = q > 1 ? ` — ${money(line)} (${money(Number(i.price))} c/u)` : ` — ${money(line)}`;
+          out.push(`• ${qtyTxt}${i.name}${price}`);
+          count++;
+        });
+        if (sub > 0) out.push(`_Subtotal: ${money(sub)}_`);
+        grand += sub;
+      });
+      if (!count) return 'No hay artículos pendientes para compartir.';
+      if (grand > 0) out.push('', `*Total estimado: ${money(grand)}*`);
+      return out.join('\n');
+    }
+
+    function refreshShareText() {
+      const t = buildShareText();
+      document.getElementById('shareText').value = t;
+      document.getElementById('shareWaLink').href = 'https://wa.me/?text=' + encodeURIComponent(t);
+    }
+
+    function openShareModal() {
+      closeMenuModal();
+      document.getElementById('shareScope').value = currentView === 'invoices' ? 'all' : 'all';
+      document.getElementById('sharePerson').value = 'all';
+      document.getElementById('shareCart').checked = false;
+      refreshShareText();
+      document.getElementById('shareModal').classList.remove('hidden');
+    }
+
+    function closeShareModal() {
+      document.getElementById('shareModal').classList.add('hidden');
+    }
+
+    function copyShareText() {
+      const ta = document.getElementById('shareText');
+      const fallback = () => { ta.select(); try { document.execCommand('copy'); showToast('Lista copiada'); } catch (e) { showToast('Selecciona el texto y cópialo'); } };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).then(() => showToast('Lista copiada')).catch(fallback);
+      } else { fallback(); }
+    }
+
     // GENERAL MODALS
     function updateModalLinePreview() {
       const rawQty = parseFloat(document.getElementById('itemQtyInput').value);
@@ -2393,6 +2814,10 @@
       setFilter('all');
       setStatsPeriod('week');
       setView('shop');
+    }
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
     }
 
     if (document.readyState === 'loading') {
