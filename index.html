@@ -10,9 +10,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <title>Compras • Inventario, Súper & Estadísticas</title>
+  <title>Compras • Inventario, Súper &amp; Estadísticas</title>
   <meta name="claude:search" content="App de lista de compras en español con tres vistas: inventario en casa, lista del súper con carrito y estadísticas de gastos. Se marcan productos faltantes, se pasan al carrito, se registran facturas por tienda y segmento. Diseño oscuro azul neón, estilo app móvil; similar a una lista de supermercado o rastreador de gastos.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,600,1,0" rel="stylesheet" />
@@ -149,6 +150,7 @@
           <div>
             <h1 class="text-lg font-extrabold tracking-tight leading-tight text-white" id="headerTitle">Lista del Súper</h1>
             <p class="text-xs font-semibold text-laserGlow" id="pendingCountHeader">PriceSmart • 15 pendientes</p>
+            <p id="syncStatus" class="text-[10px] font-bold mt-0.5" style="color:#94A3B8"></p>
           </div>
         </div>
 
@@ -236,6 +238,23 @@
 
   <!-- MAIN CONTENT AREA -->
   <main class="flex-1 max-w-2xl w-full mx-auto px-4 pt-4 pb-44 space-y-5">
+
+    <!-- BANNER: CREAR LISTA COMPARTIDA -->
+    <div id="syncBanner" class="hidden bg-deepCard rounded-3xl p-4 emerald-outline space-y-3">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-emeraldNeon text-voidBlack icon-glow-emerald flex items-center justify-center shrink-0">
+          <span class="material-symbols-rounded text-xl font-bold">group</span>
+        </div>
+        <div>
+          <p class="text-sm font-extrabold text-white">Lista compartida</p>
+          <p class="text-xs text-blue-100/85 font-medium mt-0.5 leading-snug">Sube tu lista actual a la base de datos. Después, quien tenga acceso la verá y la editará igual, al mismo tiempo, desde su dispositivo.</p>
+        </div>
+      </div>
+      <button onclick="crearListaCompartida()" class="w-full bg-emeraldNavy hover:bg-emerald-900/90 text-white emerald-outline font-bold py-3 px-5 rounded-2xl text-sm transition flex items-center justify-center gap-2">
+        <span class="material-symbols-rounded text-lg text-emeraldNeon font-bold">cloud_upload</span>
+        <span>Crear lista compartida con mi lista actual</span>
+      </button>
+    </div>
 
     <!-- VOICE FEEDBACK BANNER -->
     <div id="voiceBanner" class="hidden bg-deepCard rounded-3xl p-4 laser-outline">
@@ -710,6 +729,11 @@
         </ul>
       </div>
 
+      <div class="bg-deepCard p-4 rounded-2xl border border-deepBorder space-y-1.5">
+        <p class="text-xs font-extrabold text-emeraldNeon uppercase tracking-wider">Compartir con tu esposa</p>
+        <p class="text-[11px] text-blue-100/85 leading-snug">En Claude, abre esta app y pulsa <strong class="text-white">Compartir</strong>. Invítala por correo con permiso de <strong class="text-white">Editor</strong>. Ella debe abrir el enlace con su propia cuenta de Claude. Si el estado arriba dice "Lista compartida", los cambios de cada una se ven en la otra al instante.</p>
+      </div>
+
       <button onclick="openShareModal()" class="w-full py-3 px-4 rounded-2xl bg-navyBtn hover:bg-navyBtnHover emerald-outline text-white text-xs font-bold flex items-center justify-center gap-2 transition">
         <span class="material-symbols-rounded text-base text-emeraldNeon">share</span>
         <span>Compartir lista (WhatsApp)</span>
@@ -726,7 +750,8 @@
 
       <div class="bg-deepCard p-4 rounded-2xl border border-deepBorder space-y-2.5">
         <p class="text-xs font-extrabold text-goldBright uppercase tracking-wider">Respaldo de Historial y Listas</p>
-        <p class="text-[11px] text-blue-200/65 leading-snug">Tus datos se guardan localmente en este navegador. Descarga un respaldo si cambias de teléfono.</p>
+        <p class="text-[11px] text-blue-200/65 leading-snug">Con la lista compartida activa tus datos viven en la base de datos en línea. Descarga un respaldo cuando quieras tener una copia.
+        </p>
         <div class="grid grid-cols-2 gap-2 pt-1">
           <button onclick="exportBackup()" class="py-2.5 px-3 rounded-xl bg-navyBtn hover:bg-navyBtnHover gold-outline text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
             <span class="material-symbols-rounded text-base text-goldIntense">download</span>
@@ -748,6 +773,50 @@
     </div>
   </div>
 
+
+  <!-- MODAL: ELEGIR QUÉ EXPORTAR -->
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-voidBlack/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-deepSurface laser-outline w-full max-w-md rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">Exportar</h3>
+          <p class="text-xs text-laserGlow font-medium">Elige qué incluir en el respaldo</p>
+        </div>
+        <button onclick="closeExportModal()" class="w-8 h-8 rounded-full bg-navyBtn border border-laserBlue/50 text-white hover:bg-navyBtnHover flex items-center justify-center">
+          <span class="material-symbols-rounded text-lg">close</span>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 text-[11px] font-bold">
+        <button onclick="exportAllToggle(true)" class="text-laserElectric hover:underline">Todas</button>
+        <button onclick="exportAllToggle(false)" class="text-blue-200/70 hover:underline">Ninguna</button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="flex items-center justify-between gap-3 bg-deepCard border border-deepBorder rounded-2xl px-4 py-3 cursor-pointer">
+          <span class="flex items-center gap-3"><input id="expPS" type="checkbox" checked class="w-4 h-4 accent-blue-500" /><span class="text-sm font-bold text-white">PriceSmart</span></span>
+          <span id="expCountPS" class="text-[11px] font-semibold text-blue-200/70"></span>
+        </label>
+        <label class="flex items-center justify-between gap-3 bg-deepCard border border-deepBorder rounded-2xl px-4 py-3 cursor-pointer">
+          <span class="flex items-center gap-3"><input id="expSS" type="checkbox" checked class="w-4 h-4 accent-blue-500" /><span class="text-sm font-bold text-white">Súper Selectos</span></span>
+          <span id="expCountSS" class="text-[11px] font-semibold text-blue-200/70"></span>
+        </label>
+        <label class="flex items-center justify-between gap-3 bg-deepCard border border-deepBorder rounded-2xl px-4 py-3 cursor-pointer">
+          <span class="flex items-center gap-3"><input id="expMK" type="checkbox" checked class="w-4 h-4 accent-blue-500" /><span class="text-sm font-bold text-white">Mercados</span></span>
+          <span id="expCountMK" class="text-[11px] font-semibold text-blue-200/70"></span>
+        </label>
+        <label class="flex items-center justify-between gap-3 bg-deepCard border border-goldIntense/40 rounded-2xl px-4 py-3 cursor-pointer">
+          <span class="flex items-center gap-3"><input id="expInv" type="checkbox" checked class="w-4 h-4 accent-yellow-500" /><span class="text-sm font-bold text-white">Gastos y facturas</span></span>
+          <span id="expCountInv" class="text-[11px] font-semibold text-blue-200/70"></span>
+        </label>
+      </div>
+
+      <button onclick="confirmExport()" class="w-full bg-navyBtn hover:bg-navyBtnHover text-white gold-outline font-bold py-3 px-5 rounded-2xl text-sm transition flex items-center justify-center gap-2">
+        <span class="material-symbols-rounded text-lg text-goldIntense font-bold">download</span>
+        <span>Exportar selección</span>
+      </button>
+    </div>
+  </div>
 
   <!-- MODAL: IMPORTAR LISTAS / GASTOS -->
   <div id="importModal" class="hidden fixed inset-0 z-50 bg-voidBlack/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
@@ -1131,10 +1200,8 @@
     let lastDeletedItems = [];
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-        localStorage.setItem(INVOICES_KEY, JSON.stringify(invoices));
-      } catch (e) {}
+      guardarLocal();
+      if (compartida) encolarCambios();
       renderList();
     }
 
@@ -1914,15 +1981,55 @@
     }
 
     // EXPORT / IMPORT BACKUP
+    // Si el respaldo es de algunas tiendas, solo reemplaza esas tiendas y deja las demás
+    function aplicarRespaldo(parsed) {
+      if (Array.isArray(parsed.items)) {
+        const nuevos = parsed.items.map(normalizeItemShape);
+        const tiendas = Array.isArray(parsed.stores) ? parsed.stores : null;
+        if (tiendas && tiendas.length < 3) items = [...nuevos, ...items.filter(i => !tiendas.includes(i.store))];
+        else items = nuevos;
+      }
+      if (Array.isArray(parsed.invoices)) invoices = parsed.invoices;
+    }
+
     function exportBackup() {
+      closeMenuModal();
+      const n = s => items.filter(i => i.store === s).length;
+      document.getElementById('expCountPS').textContent = `${n('pricesmart')} productos`;
+      document.getElementById('expCountSS').textContent = `${n('selectos')} productos`;
+      document.getElementById('expCountMK').textContent = `${n('mercados')} productos`;
+      document.getElementById('expCountInv').textContent = `${invoices.length} compras`;
+      ['expPS', 'expSS', 'expMK', 'expInv'].forEach(id => { document.getElementById(id).checked = true; });
+      document.getElementById('exportModal').classList.remove('hidden');
+    }
+
+    function closeExportModal() {
+      document.getElementById('exportModal').classList.add('hidden');
+    }
+
+    function exportAllToggle(on) {
+      ['expPS', 'expSS', 'expMK', 'expInv'].forEach(id => { document.getElementById(id).checked = on; });
+    }
+
+    function confirmExport() {
+      const stores = [];
+      if (document.getElementById('expPS').checked) stores.push('pricesmart');
+      if (document.getElementById('expSS').checked) stores.push('selectos');
+      if (document.getElementById('expMK').checked) stores.push('mercados');
+      const withInv = document.getElementById('expInv').checked;
+      if (!stores.length && !withInv) { showToast('Elige qué quieres exportar'); return; }
+      closeExportModal();
       const data = {
         version: 'v11',
         exportedAt: new Date().toISOString(),
-        items,
-        invoices
+        stores
       };
+      if (stores.length) data.items = items.filter(i => stores.includes(i.store));
+      if (withInv) data.invoices = invoices;
+      const nombres = { pricesmart: 'pricesmart', selectos: 'selectos', mercados: 'mercados' };
+      const sufijo = (stores.length === 3 && withInv) ? '' : '-' + [...stores.map(s => nombres[s]), ...(withInv ? ['gastos'] : [])].join('-');
       const json = JSON.stringify(data, null, 2);
-      const filename = `respaldo-compras-${new Date().toISOString().slice(0, 10)}.json`;
+      const filename = `respaldo-compras${sufijo}-${new Date().toISOString().slice(0, 10)}.json`;
       if (platformDownloads) {
         platformDownloads.save({ filename, data: json })
           .then(() => showToast('Respaldo descargado'))
@@ -1960,8 +2067,7 @@
       reader.onload = (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (Array.isArray(parsed.items)) items = parsed.items.map(normalizeItemShape);
-          if (Array.isArray(parsed.invoices)) invoices = parsed.invoices;
+          aplicarRespaldo(parsed);
           saveState();
           closeMenuModal();
           showToast('Datos restaurados correctamente');
@@ -1978,7 +2084,7 @@
     const IMPORT_HINTS = {
       items: 'Una línea por producto. Ejemplos:\n2 lb quesillo $2.10\nArroz\nAceite, 1, galón, 8.50, pricesmart, casa\nCon CSV puedes usar encabezados: nombre, cantidad, unidad, precio, tienda, segmento.',
       expenses: 'Una línea por compra: fecha, tienda, total, nota.\nEjemplo: 05/12/2026, pricesmart, 84.30, Tarjeta',
-      backup: 'Pega o carga el archivo .json que exportaste desde esta app. Reemplaza productos y facturas actuales.'
+      backup: 'Pega o carga el archivo .json que exportaste desde esta app. Si exportaste solo algunas tiendas, reemplaza solo esas y deja las demás; si incluye gastos, reemplaza las facturas actuales.'
     };
 
     function setImportType(t) {
@@ -2144,8 +2250,7 @@
       if (importType === 'backup') {
         try {
           const parsed = JSON.parse(text);
-          if (Array.isArray(parsed.items)) items = parsed.items.map(normalizeItemShape);
-          if (Array.isArray(parsed.invoices)) invoices = parsed.invoices;
+          aplicarRespaldo(parsed);
           saveState(); closeImportModal(); showToast('Respaldo restaurado');
         } catch (e) { showToast('Respaldo inválido'); }
         return;
@@ -2809,11 +2914,255 @@
       }
     }
 
+    // ===== LISTA COMPARTIDA (base de datos en línea) =====
+    const FLAG_COMPARTIDA = 'compras_compartida_v1';
+    const COPIA_PREVIA = 'compras_antes_de_compartir';
+    let db = null, compartida = false, puedeEscribir = true, esDuena = true;
+    let metaListo = null, remotoItems = null, remotoFacturas = null;
+    let subiendo = false, enviando = false, sinRespuesta = false, avisoError = '';
+    let base = { items: new Map(), invoices: new Map() };
+    const pendientes = new Map();
+    const enVuelo = new Map();
+
+    const plano = o => JSON.parse(JSON.stringify(o));
+    const espera = ms => new Promise(r => setTimeout(r, ms));
+    const aMapa = lista => new Map(lista.map(o => [String(o.id), plano(o)]));
+    function fotoBase() { base = { items: aMapa(items), invoices: aMapa(invoices) }; }
+
+    function guardarLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        localStorage.setItem(INVOICES_KEY, JSON.stringify(invoices));
+      } catch (e) {}
+    }
+
+    // Los productos nuevos (sin orden) quedan arriba, respetando su posición en la lista
+    function ponerOrden() {
+      const con = items.filter(i => i.ord !== undefined).map(i => i.ord);
+      if (!con.length) { items.forEach((i, n) => { i.ord = n; }); return; }
+      let min = Math.min(...con);
+      for (let n = items.length - 1; n >= 0; n--) {
+        if (items[n].ord === undefined) items[n].ord = --min;
+      }
+    }
+
+    // Compara con lo último conocido y anota solo lo que cambió
+    function encolarCambios() {
+      ponerOrden();
+      const actual = { items: aMapa(items), invoices: aMapa(invoices) };
+      ['items', 'invoices'].forEach(col => {
+        actual[col].forEach((obj, id) => {
+          const ruta = `${col}/${id}`;
+          const antes = base[col].get(id);
+          if (!antes) { pendientes.set(ruta, { tipo: 'set', data: obj }); return; }
+          const cambios = {};
+          Object.keys(obj).forEach(k => {
+            if (JSON.stringify(obj[k]) !== JSON.stringify(antes[k])) cambios[k] = obj[k];
+          });
+          if (!Object.keys(cambios).length) return;
+          const cola = pendientes.get(ruta);
+          if (cola && cola.tipo === 'set') pendientes.set(ruta, { tipo: 'set', data: obj });
+          else pendientes.set(ruta, { tipo: 'update', data: { ...(cola && cola.tipo === 'update' ? cola.data : {}), ...cambios } });
+        });
+        base[col].forEach((_, id) => {
+          if (!actual[col].has(id)) pendientes.set(`${col}/${id}`, { tipo: 'delete' });
+        });
+      });
+      base = actual;
+      enviar();
+    }
+
+    async function enviar() {
+      if (enviando || !db || !puedeEscribir) return;
+      enviando = true;
+      let fallos = 0;
+      pintarEstado();
+      while (pendientes.size && puedeEscribir) {
+        const [ruta, op] = pendientes.entries().next().value;
+        pendientes.delete(ruta);
+        enVuelo.set(ruta, op);
+        const ref = db.doc(ruta);
+        try {
+          if (op.tipo === 'delete') await ref.delete();
+          else await ref[op.tipo](op.data);
+          fallos = 0;
+        } catch (e) {
+          const code = e && e.code;
+          if (code === 'invalid_argument') {
+            // Un cambio sobre algo que la otra persona ya borró se descarta
+            let borrado = false;
+            if (op.tipo === 'update') { try { borrado = !(await ref.get()).exists; } catch (x) {} }
+            if (!borrado) { puedeEscribir = false; }
+          } else if (code === 'quota_exceeded') {
+            avisoError = 'La base de datos está llena';
+          } else if (code === 'revoked' || code === 'not_granted' || code === 'capability_disabled') {
+            puedeEscribir = false;
+          } else {
+            const nuevo = pendientes.get(ruta);
+            if (!nuevo) pendientes.set(ruta, op);
+            else if (nuevo.tipo === 'update' && op.tipo !== 'delete') pendientes.set(ruta, { tipo: op.tipo, data: { ...op.data, ...nuevo.data } });
+            fallos++;
+            await espera(Math.min(10000, 1000 * fallos));
+          }
+        }
+        enVuelo.delete(ruta);
+      }
+      enviando = false;
+      pintarEstado();
+      aplicarRemoto();
+    }
+
+    function limpiarItem(d) {
+      const precio = d.price === null || d.price === undefined || isNaN(Number(d.price)) ? null : Number(d.price);
+      return normalizeItemShape({ ...d, id: Number(d.id), name: String(d.name || ''), unit: String(d.unit || 'unidades'), price: precio });
+    }
+
+    // Lo que llega de la base, más mis cambios que aún no terminan de guardarse
+    function combinar(col, remoto) {
+      const mapa = new Map(remoto);
+      [enVuelo, pendientes].forEach(cola => cola.forEach((op, ruta) => {
+        const [c, id] = ruta.split('/');
+        if (c !== col) return;
+        if (op.tipo === 'delete') mapa.delete(id);
+        else if (op.tipo === 'set') mapa.set(id, op.data);
+        else if (mapa.has(id)) mapa.set(id, { ...mapa.get(id), ...op.data });
+      }));
+      return [...mapa.values()].map(plano);
+    }
+
+    function aplicarRemoto() {
+      if (subiendo || !metaListo || !remotoItems || !remotoFacturas) return;
+      if (!compartida) {
+        try {
+          localStorage.setItem(COPIA_PREVIA, JSON.stringify({ items, invoices }));
+          localStorage.setItem(FLAG_COMPARTIDA, '1');
+        } catch (e) {}
+        compartida = true;
+      }
+      items = combinar('items', remotoItems).map(limpiarItem).sort((a, b) => (a.ord ?? 0) - (b.ord ?? 0));
+      invoices = combinar('invoices', remotoFacturas)
+        .map(f => ({ ...f, id: Number(f.id), items: Array.isArray(f.items) ? f.items : [] }))
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      fotoBase();
+      guardarLocal();
+      renderList();
+      pintarEstado();
+    }
+
+    async function crearListaCompartida() {
+      if (!db || subiendo) return;
+      subiendo = true;
+      compartida = true;
+      pintarEstado();
+      items.forEach((i, n) => { i.ord = n; });
+      base = { items: new Map(), invoices: new Map() };
+      encolarCambios();
+      while ((pendientes.size || enviando) && puedeEscribir) await espera(200);
+      let listo = false;
+      if (puedeEscribir) {
+        try { await db.doc('meta/lista').set({ creada: new Date().toISOString() }); listo = true; } catch (e) {}
+      }
+      subiendo = false;
+      if (listo) {
+        metaListo = true;
+        try { localStorage.setItem(FLAG_COMPARTIDA, '1'); } catch (e) {}
+        showToast('Lista compartida creada');
+        aplicarRemoto();
+      } else {
+        compartida = false;
+        pendientes.clear();
+        showToast('No se pudo crear. Inténtalo de nuevo');
+      }
+      pintarEstado();
+    }
+
+    function pintarEstado() {
+      const estado = document.getElementById('syncStatus');
+      const caja = document.getElementById('syncBanner');
+      if (!estado || !caja) return;
+      let texto = 'Solo en este dispositivo', color = '#94A3B8';
+      if (db) {
+        if (avisoError) { texto = avisoError; color = '#FF2D55'; }
+        else if (!puedeEscribir) { texto = 'Solo lectura: falta permiso de edición'; color = '#FFB800'; }
+        else if (subiendo) { texto = 'Subiendo tu lista, no cierres la app…'; color = '#FFB800'; }
+        else if (pendientes.size || enviando) { texto = 'Guardando…'; color = '#FFB800'; }
+        else if (sinRespuesta || navigator.onLine === false) { texto = 'Sin conexión: puede estar desactualizada'; color = '#FFB800'; }
+        else if (compartida) { texto = '● Lista compartida'; color = '#00E676'; }
+      }
+      estado.textContent = texto;
+      estado.style.color = color;
+      caja.classList.toggle('hidden', !(db && metaListo === false && esDuena && puedeEscribir && !subiendo));
+    }
+
+    async function iniciarSync() {
+      try {
+        if (localStorage.getItem(FLAG_COMPARTIDA)) { ponerOrden(); fotoBase(); compartida = true; }
+      } catch (e) {}
+      const [dbCap, user] = await Promise.all([useCap('db'), useCap('user')]);
+      if (!dbCap) { pintarEstado(); return; }
+      db = dbCap;
+      if (user) {
+        try {
+          esDuena = await user.isOwner();
+          puedeEscribir = (await user.can('data.write')) !== false;
+        } catch (e) {}
+      }
+      const reloj = setTimeout(() => { sinRespuesta = true; pintarEstado(); }, 10000);
+      const fallo = () => { clearTimeout(reloj); avisoError = 'No se puede leer la lista compartida'; pintarEstado(); };
+      db.doc('meta/lista').onSnapshot(s => {
+        if (s.metadata.fromCache) return;
+        clearTimeout(reloj);
+        sinRespuesta = false;
+        metaListo = s.exists;
+        aplicarRemoto();
+        pintarEstado();
+      }, fallo);
+      db.collection('items').onSnapshot(q => {
+        if (q.metadata.fromCache) return;
+        remotoItems = new Map(q.docs.map(d => [d.id, d.data()]));
+        aplicarRemoto();
+      }, fallo);
+      db.collection('invoices').onSnapshot(q => {
+        if (q.metadata.fromCache) return;
+        remotoFacturas = new Map(q.docs.map(d => [d.id, d.data()]));
+        aplicarRemoto();
+      }, fallo);
+      window.addEventListener('online', pintarEstado);
+      window.addEventListener('offline', pintarEstado);
+      pintarEstado();
+      enviar();
+    }
+
+    // Productos agregados el 16-dic-2026 (se aplican una sola vez; no repite ni revive borrados)
+    const EXTRAS_1216 = [
+      { id: 2001, store: 'pricesmart', category: 'oscar', name: 'Jabón líquido Dove', unit: 'botella' },
+      { id: 2002, store: 'pricesmart', category: 'oscar', name: 'Enjuague bucal', unit: 'botella' },
+      { id: 2003, store: 'selectos', category: 'casa', name: 'Fósforos', unit: 'caja' },
+      { id: 2004, store: 'selectos', category: 'casa', name: 'Mascón', unit: 'unidades' },
+      { id: 2005, store: 'selectos', category: 'oscar', name: 'Raid', unit: 'unidades' },
+      { id: 2006, store: 'selectos', category: 'casa', name: 'Salsa casera', unit: 'botella' },
+      { id: 2007, store: 'selectos', category: 'oscar', name: 'Acondicionador Dalide', unit: 'botella' },
+      { id: 2008, store: 'selectos', category: 'oscar', name: 'Máscara Dalide', unit: 'unidades' }
+    ];
+    function aplicarExtras() {
+      const KEY = 'compras_extras_1216';
+      try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+      EXTRAS_1216.forEach(x => {
+        const k = normalizeText(x.name);
+        const ya = items.some(i => i.store === x.store && normalizeText(i.name) === k) || items.some(i => i.id === x.id);
+        if (!ya) items.unshift(normalizeItemShape({ ...x, qty: 1, price: null, status: 'in_home' }));
+      });
+      try { localStorage.setItem(KEY, '1'); } catch (e) {}
+      guardarLocal();
+    }
+
     function initApp() {
+      aplicarExtras();
       setStore('pricesmart');
       setFilter('all');
       setStatsPeriod('week');
       setView('shop');
+      iniciarSync();
     }
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
