@@ -135,6 +135,12 @@
       transform: scale(0.985);
     }
   </style>
+<style>
+  .fixed.inset-0.z-50 > div { max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; }
+  .drag-handle { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .item-card.dragging { opacity: .85; transform: scale(1.015); position: relative; z-index: 5; box-shadow: 0 0 0 2px #FFB800, 0 10px 28px rgba(0,0,0,.55); }
+  #reorderBtn.reorder-on { background: #FFB800; color: #02050E; border-color: #FFB800; }
+</style>
 </head>
 <body class="min-h-screen flex flex-col font-sans selection:bg-laserBlue selection:text-white">
   <div id="bgAurora" aria-hidden="true"><span class="grid"></span><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
@@ -204,7 +210,7 @@
           </button>
         </div>
 
-        <div class="relative mb-2.5">
+        <div class="flex items-center gap-2 mb-2.5"><div class="relative flex-1">
           <span class="material-symbols-rounded absolute left-3.5 top-1/2 -translate-y-1/2 text-laserElectric text-xl">search</span>
           <input
             id="searchInput"
@@ -216,6 +222,8 @@
           <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-blue-200/70 hover:text-white">
             <span class="material-symbols-rounded text-lg">close</span>
           </button>
+        </div>
+        <button id="reorderBtn" onclick="toggleReorder()" aria-pressed="false" aria-label="Ordenar lista" title="Ordenar por pasillos" class="shrink-0 w-10 h-10 rounded-2xl bg-deepCard border border-deepBorder text-laserGlow hover:text-white flex items-center justify-center transition"><span class="material-symbols-rounded text-xl">swap_vert</span></button>
         </div>
 
         <div class="grid grid-cols-4 bg-deepSurface p-1 rounded-full border border-deepBorder gap-0.5">
@@ -945,7 +953,7 @@
   <script>
     const DEFAULT_ITEMS = [
       // ==================== PRICESMART - OSCAR (MÍO) ====================
-      { id: 1, store: "pricesmart", category: "oscar", name: "Desodorantes Oscar", qty: 1, unit: "unidades", price: null, status: "to_buy" },
+      { id: 1, store: "pricesmart", category: "oscar", name: "Desodorantes Oscar", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 2, store: "pricesmart", category: "oscar", name: "Jabón manos", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 3, store: "pricesmart", category: "oscar", name: "Jabón Dove", qty: 1, unit: "paquete", price: null, status: "in_home" },
       { id: 4, store: "pricesmart", category: "oscar", name: "Crema para afeitar", qty: 1, unit: "unidades", price: null, status: "in_home" },
@@ -953,19 +961,19 @@
       { id: 6, store: "pricesmart", category: "oscar", name: "Pasta dental Crest", qty: 1, unit: "paquete", price: null, status: "in_home" },
       { id: 7, store: "pricesmart", category: "oscar", name: "Hilo dental", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 8, store: "pricesmart", category: "oscar", name: "Enjuague", qty: 1, unit: "botella", price: null, status: "in_home" },
-      { id: 9, store: "pricesmart", category: "oscar", name: "Toallitas húmedas", qty: 1, unit: "paquete", price: null, status: "to_buy" },
-      { id: 10, store: "pricesmart", category: "oscar", name: "Papel higiénico", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 9, store: "pricesmart", category: "oscar", name: "Toallitas húmedas", qty: 1, unit: "paquete", price: null, status: "in_home" },
+      { id: 10, store: "pricesmart", category: "oscar", name: "Papel higiénico", qty: 1, unit: "paquete", price: null, status: "in_home" },
       { id: 11, store: "pricesmart", category: "oscar", name: "Papel toalla", qty: 1, unit: "paquete", price: null, status: "in_home" },
-      { id: 12, store: "pricesmart", category: "oscar", name: "Aguas", qty: 2, unit: "unidades", price: null, status: "to_buy" },
+      { id: 12, store: "pricesmart", category: "oscar", name: "Aguas", qty: 2, unit: "unidades", price: null, status: "in_home" },
       { id: 13, store: "pricesmart", category: "oscar", name: "Aceite de oliva extra virgen", qty: 1, unit: "botella", price: null, status: "in_home" },
       { id: 14, store: "pricesmart", category: "oscar", name: "Aceite de oliva (cocinar)", qty: 1, unit: "botella", price: null, status: "in_home" },
       { id: 15, store: "pricesmart", category: "oscar", name: "Vinagre", qty: 1, unit: "botella", price: null, status: "in_home" },
       { id: 16, store: "pricesmart", category: "oscar", name: "Café Topeca", qty: 1, unit: "bolsa", price: null, status: "in_home" },
-      { id: 17, store: "pricesmart", category: "oscar", name: "Cocas", qty: 1, unit: "paquete", price: null, status: "to_buy" },
-      { id: 18, store: "pricesmart", category: "oscar", name: "Pepsi", qty: 1, unit: "paquete", price: null, status: "to_buy" },
-      { id: 19, store: "pricesmart", category: "oscar", name: "Té", qty: 1, unit: "caja", price: null, status: "to_buy" },
+      { id: 17, store: "pricesmart", category: "oscar", name: "Cocas", qty: 1, unit: "paquete", price: null, status: "in_home" },
+      { id: 18, store: "pricesmart", category: "oscar", name: "Pepsi", qty: 1, unit: "paquete", price: null, status: "in_home" },
+      { id: 19, store: "pricesmart", category: "oscar", name: "Té", qty: 1, unit: "caja", price: null, status: "in_home" },
       { id: 20, store: "pricesmart", category: "oscar", name: "Queso crema", qty: 1, unit: "unidades", price: null, status: "in_home" },
-      { id: 21, store: "pricesmart", category: "oscar", name: "Mozarella", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
+      { id: 21, store: "pricesmart", category: "oscar", name: "Mozarella", qty: 1, unit: "bolsa", price: null, status: "in_home" },
       { id: 22, store: "pricesmart", category: "oscar", name: "Mantequilla", qty: 1, unit: "unidades", price: null, status: "in_home" },
 
       // ==================== PRICESMART - MIGUEL ====================
@@ -973,118 +981,119 @@
 
       // ==================== PRICESMART - CASA ====================
       { id: 23, store: "pricesmart", category: "casa", name: "Desinfectante", qty: 1, unit: "galón", price: null, status: "in_home" },
-      { id: 24, store: "pricesmart", category: "casa", name: "Axion", qty: 1, unit: "unidades", price: null, status: "to_buy" },
+      { id: 24, store: "pricesmart", category: "casa", name: "Axion", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 25, store: "pricesmart", category: "casa", name: "Jabón casa Member Selection", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 26, store: "pricesmart", category: "casa", name: "Jabón manos", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 27, store: "pricesmart", category: "casa", name: "Comida perros (chibolas)", qty: 1, unit: "bolsa", price: null, status: "in_home" },
       { id: 28, store: "pricesmart", category: "casa", name: "Papel aluminio", qty: 1, unit: "unidades", price: null, status: "in_home" },
-      { id: 29, store: "pricesmart", category: "casa", name: "Aceite casa", qty: 1, unit: "galón", price: null, status: "to_buy" },
-      { id: 30, store: "pricesmart", category: "casa", name: "Atún", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 29, store: "pricesmart", category: "casa", name: "Aceite casa", qty: 1, unit: "galón", price: null, status: "in_home" },
+      { id: 30, store: "pricesmart", category: "casa", name: "Atún", qty: 1, unit: "paquete", price: null, status: "in_home" },
       { id: 31, store: "pricesmart", category: "casa", name: "Pimienta molino", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 32, store: "pricesmart", category: "casa", name: "Consomé de pollo", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 33, store: "pricesmart", category: "casa", name: "Condimentos (paprika, orégano, ajo en polvo, etc.)", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 34, store: "pricesmart", category: "casa", name: "Salsa inglesa", qty: 1, unit: "botella", price: null, status: "in_home" },
       { id: 35, store: "pricesmart", category: "casa", name: "Queso parmesano", qty: 1, unit: "unidades", price: null, status: "in_home" },
-      { id: 36, store: "pricesmart", category: "casa", name: "Filtros de café", qty: 1, unit: "paquete", price: null, status: "to_buy" },
-      { id: 37, store: "pricesmart", category: "casa", name: "Huevos", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 36, store: "pricesmart", category: "casa", name: "Filtros de café", qty: 1, unit: "paquete", price: null, status: "in_home" },
+      { id: 37, store: "pricesmart", category: "casa", name: "Huevos", qty: 1, unit: "paquete", price: null, status: "in_home" },
       { id: 38, store: "pricesmart", category: "casa", name: "Café instantáneo Member Selection", qty: 1, unit: "unidades", price: null, status: "in_home" },
-      { id: 39, store: "pricesmart", category: "casa", name: "Salchichas casa", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 39, store: "pricesmart", category: "casa", name: "Salchichas casa", qty: 1, unit: "paquete", price: null, status: "in_home" },
       { id: 40, store: "pricesmart", category: "casa", name: "Nuggets", qty: 1, unit: "bolsa", price: null, status: "in_home" },
-      { id: 41, store: "pricesmart", category: "casa", name: "Pollo perro", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
+      { id: 41, store: "pricesmart", category: "casa", name: "Pollo perro", qty: 1, unit: "bolsa", price: null, status: "in_home" },
       { id: 42, store: "pricesmart", category: "casa", name: "Salchichas casa (extra)", qty: 1, unit: "paquete", price: null, status: "in_home" },
       { id: 43, store: "pricesmart", category: "casa", name: "Queso amarillo", qty: 1, unit: "paquete", price: null, status: "in_home" },
       { id: 44, store: "pricesmart", category: "casa", name: "Pescado", qty: 1, unit: "bolsa", price: null, status: "in_home" },
-      { id: 45, store: "pricesmart", category: "casa", name: "Pollo rostizado", qty: 1, unit: "unidades", price: null, status: "to_buy" },
+      { id: 45, store: "pricesmart", category: "casa", name: "Pollo rostizado", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 46, store: "pricesmart", category: "casa", name: "Mostaza", qty: 1, unit: "botella", price: null, status: "in_home" },
 
       // ==================== SUPER SELECTOS - OSCAR (MÍO) ====================
-      { id: 47, store: "selectos", category: "oscar", name: "Arugula, lechuga o alfalfa", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
+      { id: 47, store: "selectos", category: "oscar", name: "Arugula, lechuga o alfalfa", qty: 1, unit: "bolsa", price: null, status: "in_home" },
       { id: 48, store: "selectos", category: "oscar", name: "Chorizo español", qty: 1, unit: "paquete", price: null, status: "in_home" },
       { id: 49, store: "selectos", category: "oscar", name: "Queso de cabra", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 50, store: "selectos", category: "oscar", name: "Salchichas Kreff", qty: 1, unit: "paquete", price: null, status: "in_home" },
       { id: 51, store: "selectos", category: "oscar", name: "Yogurt simple para salsas", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 52, store: "selectos", category: "oscar", name: "Yogurt Mio", qty: 1, unit: "unidades", price: null, status: "in_home" },
-      { id: 53, store: "selectos", category: "oscar", name: "Petacón", qty: 1, unit: "unidades", price: null, status: "to_buy" },
-      { id: 54, store: "selectos", category: "oscar", name: "Jamón de pierna", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 53, store: "selectos", category: "oscar", name: "Petacón", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 54, store: "selectos", category: "oscar", name: "Jamón de pierna", qty: 1, unit: "paquete", price: null, status: "in_home" },
       { id: 55, store: "selectos", category: "oscar", name: "Salsa picante", qty: 1, unit: "botella", price: null, status: "in_home" },
       { id: 56, store: "selectos", category: "oscar", name: "Frijoles Natura", qty: 1, unit: "bolsa", price: null, status: "in_home" },
-      { id: 57, store: "selectos", category: "oscar", name: "Elotitos", qty: 1, unit: "unidades", price: null, status: "to_buy" },
+      { id: 57, store: "selectos", category: "oscar", name: "Elotitos", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 58, store: "selectos", category: "oscar", name: "Jalapeños", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 59, store: "selectos", category: "oscar", name: "Hongos", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 60, store: "selectos", category: "oscar", name: "Pan Bimbo masa madre", qty: 1, unit: "bolsa", price: null, status: "in_home" },
-      { id: 61, store: "selectos", category: "oscar", name: "Chips Oscar", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
+      { id: 61, store: "selectos", category: "oscar", name: "Chips Oscar", qty: 1, unit: "bolsa", price: null, status: "in_home" },
       { id: 62, store: "selectos", category: "oscar", name: "Galletas de trigo Mias", qty: 1, unit: "paquete", price: null, status: "in_home" },
       { id: 63, store: "selectos", category: "oscar", name: "Pupusas congeladas", qty: 1, unit: "paquete", price: null, status: "in_home" },
       { id: 64, store: "selectos", category: "oscar", name: "Pan ciabatta", qty: 1, unit: "paquete", price: null, status: "in_home" },
       { id: 65, store: "selectos", category: "oscar", name: "Pan baguette", qty: 1, unit: "unidades", price: null, status: "in_home" },
-      { id: 66, store: "selectos", category: "oscar", name: "Sodas Oscar", qty: 1, unit: "unidades", price: null, status: "to_buy" },
-      { id: 67, store: "selectos", category: "oscar", name: "Veneno", qty: 1, unit: "unidades", price: null, status: "to_buy" },
+      { id: 66, store: "selectos", category: "oscar", name: "Sodas Oscar", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 67, store: "selectos", category: "oscar", name: "Veneno", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 68, store: "selectos", category: "oscar", name: "Hisopos", qty: 1, unit: "caja", price: null, status: "in_home" },
 
       // ==================== SUPER SELECTOS - CASA ====================
-      { id: 69, store: "selectos", category: "casa", name: "Ajos", qty: 1, unit: "unidades", price: null, status: "to_buy" },
+      { id: 69, store: "selectos", category: "casa", name: "Ajos", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 70, store: "selectos", category: "casa", name: "Verificar si falta algún vegetal", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 71, store: "selectos", category: "casa", name: "Sopas Maggie (pollo, res, papa)", qty: 1, unit: "unidades", price: null, status: "in_home" },
-      { id: 72, store: "selectos", category: "casa", name: "Sopas ramen", qty: 1, unit: "unidades", price: null, status: "to_buy" },
-      { id: 73, store: "selectos", category: "casa", name: "Maruchan", qty: 1, unit: "unidades", price: null, status: "to_buy" },
-      { id: 74, store: "selectos", category: "casa", name: "Tortilla para tacos", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 72, store: "selectos", category: "casa", name: "Sopas ramen", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 73, store: "selectos", category: "casa", name: "Maruchan", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 74, store: "selectos", category: "casa", name: "Tortilla para tacos", qty: 1, unit: "paquete", price: null, status: "in_home" },
       { id: 75, store: "selectos", category: "casa", name: "Comino", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 76, store: "selectos", category: "casa", name: "Salsa de tomate", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 77, store: "selectos", category: "casa", name: "Mayonesa", qty: 1, unit: "unidades", price: null, status: "in_home" },
-      { id: 78, store: "selectos", category: "casa", name: "Prego", qty: 1, unit: "unidades", price: null, status: "to_buy" },
+      { id: 78, store: "selectos", category: "casa", name: "Prego", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 79, store: "selectos", category: "casa", name: "Pastas", qty: 1, unit: "bolsa", price: null, status: "in_home" },
-      { id: 80, store: "selectos", category: "casa", name: "Frijoles", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
-      { id: 81, store: "selectos", category: "casa", name: "Arroz", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
+      { id: 80, store: "selectos", category: "casa", name: "Frijoles", qty: 1, unit: "bolsa", price: null, status: "in_home" },
+      { id: 81, store: "selectos", category: "casa", name: "Arroz", qty: 1, unit: "bolsa", price: null, status: "in_home" },
       { id: 82, store: "selectos", category: "casa", name: "Azúcar", qty: 1, unit: "bolsa", price: null, status: "in_home" },
-      { id: 83, store: "selectos", category: "casa", name: "Sal", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
+      { id: 83, store: "selectos", category: "casa", name: "Sal", qty: 1, unit: "bolsa", price: null, status: "in_home" },
       { id: 84, store: "selectos", category: "casa", name: "Vainilla", qty: 1, unit: "botella", price: null, status: "in_home" },
       { id: 85, store: "selectos", category: "casa", name: "Miel de abeja", qty: 1, unit: "botella", price: null, status: "in_home" },
       { id: 86, store: "selectos", category: "casa", name: "Maseca", qty: 1, unit: "bolsa", price: null, status: "in_home" },
-      { id: 87, store: "selectos", category: "casa", name: "Leche en polvo", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
+      { id: 87, store: "selectos", category: "casa", name: "Leche en polvo", qty: 1, unit: "bolsa", price: null, status: "in_home" },
       { id: 88, store: "selectos", category: "casa", name: "Galletas", qty: 1, unit: "paquete", price: null, status: "in_home" },
-      { id: 89, store: "selectos", category: "casa", name: "Té de manzanilla", qty: 1, unit: "caja", price: null, status: "to_buy" },
-      { id: 90, store: "selectos", category: "casa", name: "Pan de caja", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
+      { id: 89, store: "selectos", category: "casa", name: "Té de manzanilla", qty: 1, unit: "caja", price: null, status: "in_home" },
+      { id: 90, store: "selectos", category: "casa", name: "Pan de caja", qty: 1, unit: "bolsa", price: null, status: "in_home" },
       { id: 91, store: "selectos", category: "casa", name: "Dobladitas", qty: 1, unit: "paquete", price: null, status: "in_home" },
-      { id: 92, store: "selectos", category: "casa", name: "Pan hotdog", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
-      { id: 93, store: "selectos", category: "casa", name: "Tostadas (para enchiladas)", qty: 1, unit: "paquete", price: null, status: "to_buy" },
-      { id: 94, store: "selectos", category: "casa", name: "Chorizos", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 92, store: "selectos", category: "casa", name: "Pan hotdog", qty: 1, unit: "bolsa", price: null, status: "in_home" },
+      { id: 93, store: "selectos", category: "casa", name: "Tostadas (para enchiladas)", qty: 1, unit: "paquete", price: null, status: "in_home" },
+      { id: 94, store: "selectos", category: "casa", name: "Chorizos", qty: 1, unit: "paquete", price: null, status: "in_home" },
       { id: 95, store: "selectos", category: "casa", name: "Jamón Fud", qty: 1, unit: "paquete", price: null, status: "in_home" },
-      { id: 96, store: "selectos", category: "casa", name: "Coca Cola casa", qty: 1, unit: "unidades", price: null, status: "to_buy" },
-      { id: 97, store: "selectos", category: "casa", name: "Jabón lavadora líquido", qty: 1, unit: "galón", price: null, status: "to_buy" },
-      { id: 98, store: "selectos", category: "casa", name: "Jabón lavadora polvo", qty: 1, unit: "bolsa", price: null, status: "to_buy" },
+      { id: 96, store: "selectos", category: "casa", name: "Coca Cola casa", qty: 1, unit: "unidades", price: null, status: "in_home" },
+      { id: 97, store: "selectos", category: "casa", name: "Jabón lavadora líquido", qty: 1, unit: "galón", price: null, status: "in_home" },
+      { id: 98, store: "selectos", category: "casa", name: "Jabón lavadora polvo", qty: 1, unit: "bolsa", price: null, status: "in_home" },
       { id: 99, store: "selectos", category: "casa", name: "Jabón platos", qty: 1, unit: "unidades", price: null, status: "in_home" },
-      { id: 100, store: "selectos", category: "casa", name: "Papel higiénico", qty: 1, unit: "paquete", price: null, status: "to_buy" },
+      { id: 100, store: "selectos", category: "casa", name: "Papel higiénico", qty: 1, unit: "paquete", price: null, status: "in_home" },
       { id: 101, store: "selectos", category: "casa", name: "Lejía", qty: 1, unit: "galón", price: null, status: "in_home" },
       { id: 102, store: "selectos", category: "casa", name: "Esponja platos", qty: 1, unit: "unidades", price: null, status: "in_home" },
       { id: 103, store: "selectos", category: "casa", name: "Palomitas de maíz", qty: 1, unit: "paquete", price: null, status: "in_home" },
 
       // ==================== MERCADOS - VERDURAS Y VEGETALES ====================
-      { id: 104, store: "mercados", category: "casa", name: "Tomates", qty: 1, unit: "unidades", price: 3.00, status: "to_buy" },
-      { id: 105, store: "mercados", category: "casa", name: "Cebolla", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
-      { id: 106, store: "mercados", category: "casa", name: "Chile verde", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
-      { id: 107, store: "mercados", category: "casa", name: "Plátano", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
-      { id: 108, store: "mercados", category: "casa", name: "Cilantro", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
-      { id: 109, store: "mercados", category: "casa", name: "Papa", qty: 1, unit: "unidades", price: 3.00, status: "to_buy" },
-      { id: 110, store: "mercados", category: "casa", name: "Zanahoria", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
-      { id: 111, store: "mercados", category: "casa", name: "Jalapeños", qty: 1, unit: "lb", price: 1.25, status: "to_buy" },
-      { id: 112, store: "mercados", category: "casa", name: "Zucchini", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
-      { id: 113, store: "mercados", category: "casa", name: "Brócolis", qty: 2, unit: "unidades", price: 0.75, status: "to_buy" },
-      { id: 114, store: "mercados", category: "casa", name: "Pipianes", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
-      { id: 115, store: "mercados", category: "casa", name: "Limones", qty: 1, unit: "unidades", price: 5.00, status: "to_buy" },
-      { id: 116, store: "mercados", category: "casa", name: "Lechuga", qty: 1, unit: "unidades", price: 0.50, status: "to_buy" },
-      { id: 117, store: "mercados", category: "casa", name: "Pepino", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
+      { id: 104, store: "mercados", category: "casa", name: "Tomates", qty: 1, unit: "unidades", price: 3.00, status: "in_home" },
+      { id: 105, store: "mercados", category: "casa", name: "Cebolla", qty: 1, unit: "unidades", price: 1.00, status: "in_home" },
+      { id: 106, store: "mercados", category: "casa", name: "Chile verde", qty: 1, unit: "unidades", price: 1.00, status: "in_home" },
+      { id: 107, store: "mercados", category: "casa", name: "Plátano", qty: 1, unit: "unidades", price: 1.00, status: "in_home" },
+      { id: 108, store: "mercados", category: "casa", name: "Cilantro", qty: 1, unit: "unidades", price: 1.00, status: "in_home" },
+      { id: 109, store: "mercados", category: "casa", name: "Papa", qty: 1, unit: "unidades", price: 3.00, status: "in_home" },
+      { id: 110, store: "mercados", category: "casa", name: "Zanahoria", qty: 1, unit: "unidades", price: 1.00, status: "in_home" },
+      { id: 111, store: "mercados", category: "casa", name: "Jalapeños", qty: 1, unit: "lb", price: 1.25, status: "in_home" },
+      { id: 112, store: "mercados", category: "casa", name: "Zucchini", qty: 1, unit: "unidades", price: 1.00, status: "in_home" },
+      { id: 113, store: "mercados", category: "casa", name: "Brócolis", qty: 2, unit: "unidades", price: 0.75, status: "in_home" },
+      { id: 114, store: "mercados", category: "casa", name: "Pipianes", qty: 1, unit: "unidades", price: 1.00, status: "in_home" },
+      { id: 115, store: "mercados", category: "casa", name: "Limones", qty: 1, unit: "unidades", price: 5.00, status: "in_home" },
+      { id: 116, store: "mercados", category: "casa", name: "Lechuga", qty: 1, unit: "unidades", price: 0.50, status: "in_home" },
+      { id: 117, store: "mercados", category: "casa", name: "Pepino", qty: 1, unit: "unidades", price: 1.00, status: "in_home" },
 
       // ==================== MERCADOS - FRUTAS ====================
-      { id: 118, store: "mercados", category: "casa", name: "Bananas", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
-      { id: 119, store: "mercados", category: "casa", name: "Naranjas", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
-      { id: 120, store: "mercados", category: "casa", name: "Manzana verde", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
-      { id: 121, store: "mercados", category: "casa", name: "Guayaba", qty: 1, unit: "unidades", price: 1.00, status: "to_buy" },
+      { id: 118, store: "mercados", category: "casa", name: "Bananas", qty: 1, unit: "unidades", price: 1.00, status: "in_home" },
+      { id: 119, store: "mercados", category: "casa", name: "Naranjas", qty: 1, unit: "unidades", price: 1.00, status: "in_home" },
+      { id: 120, store: "mercados", category: "casa", name: "Manzana verde", qty: 1, unit: "unidades", price: 1.00, status: "in_home" },
+      { id: 121, store: "mercados", category: "casa", name: "Guayaba", qty: 1, unit: "unidades", price: 1.00, status: "in_home" },
 
       // ==================== MERCADOS - LÁCTEOS ====================
-      { id: 122, store: "mercados", category: "casa", name: "Queso duro blando", qty: 2, unit: "lb", price: 3.30, status: "to_buy" },
-      { id: 123, store: "mercados", category: "casa", name: "Crema", qty: 1, unit: "botella", price: 3.00, status: "to_buy" },
-      { id: 124, store: "mercados", category: "casa", name: "Quesillo", qty: 3, unit: "lb", price: 2.10, status: "to_buy" }
+      { id: 122, store: "mercados", category: "casa", name: "Queso duro blando", qty: 2, unit: "lb", price: 3.30, status: "in_home" },
+      { id: 123, store: "mercados", category: "casa", name: "Crema", qty: 1, unit: "botella", price: 3.00, status: "in_home" },
+      { id: 124, store: "mercados", category: "casa", name: "Quesillo", qty: 3, unit: "lb", price: 2.10, status: "in_home" }
     ];
+    const SEED_TOBUY_IDS = [1,9,10,12,17,18,19,21,24,29,30,36,37,39,41,45,47,53,54,57,61,66,67,69,72,73,74,78,80,81,83,87,89,90,92,93,94,96,97,98,100,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124];
 
     const VIEW_COLORS = { home: '#00F5D4', shop: '#1E8CFF', invoices: '#FFB800' };
     const STORE_COLORS = { pricesmart: '#FF2D55', selectos: '#4DFF3A', mercados: '#FF8A00' };
@@ -1171,6 +1180,21 @@
         }
       }
 
+      try {
+        const FIXKEY = 'compras_fix_seed_enlista_v1';
+        if (!localStorage.getItem(FIXKEY)) {
+          const marcados = loadedItems.filter(i => i.status === "to_buy" || i.status === "in_cart");
+          const rawFact = localStorage.getItem(INVOICES_KEY);
+          const sinFacturas = !rawFact || rawFact === "[]";
+          const intacto = sinFacturas && marcados.length === SEED_TOBUY_IDS.length && SEED_TOBUY_IDS.every(id => { const it = loadedItems.find(x => x.id === id); return it && it.status === "to_buy"; });
+          if (intacto) {
+            loadedItems = loadedItems.map(i => SEED_TOBUY_IDS.indexOf(i.id) >= 0 ? { ...i, status: "in_home" } : i);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(loadedItems));
+          }
+          localStorage.setItem(FIXKEY, '1');
+        }
+      } catch (e) {}
+
       for (const invKey of [INVOICES_KEY, 'compras_navy_hc_v10_invoices', 'compras_navy_hc_v9_invoices', 'compras_navy_hc_v8_invoices']) {
         try {
           const rawInv = localStorage.getItem(invKey);
@@ -1198,6 +1222,106 @@
     let onlyMissingFilter = false;
     let editingId = null;
     let lastDeletedItems = [];
+
+    let reorderMode = false;
+    function toggleReorder() {
+      reorderMode = !reorderMode;
+      const b = document.getElementById('reorderBtn');
+      if (b) {
+        b.classList.toggle('reorder-on', reorderMode);
+        b.setAttribute('aria-pressed', reorderMode ? 'true' : 'false');
+      }
+      renderList();
+      showToast(reorderMode ? 'Modo ordenar: arrastra el ícono o usa las flechas' : 'Orden guardado');
+    }
+
+    function reorderControlsHtml(item) {
+      if (!reorderMode) return '';
+      return '<div class="flex items-center shrink-0">'
+        + '<button onclick="moveItemStep(' + item.id + ',-1,event)" aria-label="Subir" title="Subir" class="w-7 h-8 rounded-lg text-laserGlow hover:text-white flex items-center justify-center"><span class="material-symbols-rounded text-xl">keyboard_arrow_up</span></button>'
+        + '<button onclick="moveItemStep(' + item.id + ',1,event)" aria-label="Bajar" title="Bajar" class="w-7 h-8 rounded-lg text-laserGlow hover:text-white flex items-center justify-center"><span class="material-symbols-rounded text-xl">keyboard_arrow_down</span></button>'
+        + '<span onpointerdown="startDrag(event,' + item.id + ')" aria-label="Arrastrar para mover" title="Arrastrar" class="drag-handle w-8 h-9 rounded-lg text-goldBright flex items-center justify-center"><span class="material-symbols-rounded text-2xl">drag_indicator</span></span>'
+        + '</div>';
+    }
+
+    function visibleIds(cont) {
+      return Array.prototype.filter.call(cont.children, function (c) { return c.dataset && c.dataset.iid; })
+        .map(function (c) { return Number(c.dataset.iid); });
+    }
+
+    function applyOrder(ids) {
+      const slots = [];
+      items.forEach(function (it, n) { if (ids.indexOf(it.id) >= 0) slots.push(n); });
+      if (slots.length !== ids.length) { renderList(); return; }
+      const byId = {};
+      items.forEach(function (it) { byId[it.id] = it; });
+      ids.forEach(function (id, k) { items[slots[k]] = byId[id]; });
+      if (items.some(function (i) { return i.ord !== undefined; })) items.forEach(function (i, n) { i.ord = n; });
+      saveState();
+    }
+
+    function moveItemStep(id, dir, ev) {
+      if (ev) ev.stopPropagation();
+      const card = document.querySelector('[data-iid="' + id + '"]');
+      if (!card) return;
+      const ids = visibleIds(card.parentElement);
+      const i = ids.indexOf(id), j = i + dir;
+      if (i < 0 || j < 0 || j >= ids.length) return;
+      ids.splice(i, 1);
+      ids.splice(j, 0, id);
+      applyOrder(ids);
+      const again = document.querySelector('[data-iid="' + id + '"]');
+      if (again) again.scrollIntoView({ block: 'nearest' });
+    }
+
+    function startDrag(e, id) {
+      e.preventDefault();
+      e.stopPropagation();
+      const card = e.currentTarget.closest('[data-iid]');
+      if (!card) return;
+      const cont = card.parentElement;
+      card.classList.add('dragging');
+      document.body.style.userSelect = 'none';
+      let y = e.clientY;
+      const place = function () {
+        const sibs = Array.prototype.filter.call(cont.children, function (c) { return c !== card && c.dataset && c.dataset.iid; });
+        let before = null;
+        for (let k = 0; k < sibs.length; k++) {
+          const r = sibs[k].getBoundingClientRect();
+          if (y < r.top + r.height / 2) { before = sibs[k]; break; }
+        }
+        if (before) { if (card.nextElementSibling !== before) cont.insertBefore(card, before); }
+        else if (cont.lastElementChild !== card) cont.appendChild(card);
+      };
+      const tick = setInterval(function () {
+        if (y < 110) window.scrollBy(0, -12);
+        else if (y > window.innerHeight - 120) window.scrollBy(0, 12);
+        else return;
+        place();
+      }, 16);
+      const onMove = function (ev) { y = ev.clientY; place(); };
+      const onEnd = function () {
+        clearInterval(tick);
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('pointerup', onEnd);
+        document.removeEventListener('pointercancel', onEnd);
+        document.body.style.userSelect = '';
+        card.classList.remove('dragging');
+        applyOrder(visibleIds(cont));
+      };
+      document.addEventListener('pointermove', onMove);
+      document.addEventListener('pointerup', onEnd);
+      document.addEventListener('pointercancel', onEnd);
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      const closers = { itemModal: closeItemModal, menuModal: closeMenuModal, checkoutModal: closeCheckoutModal, invoiceDetailModal: closeInvoiceDetailModal, totalsModal: closeTotalsModal, exportModal: closeExportModal, importModal: closeImportModal, shareModal: closeShareModal };
+      Object.keys(closers).forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) closers[id]();
+      });
+    });
 
     function saveState() {
       guardarLocal();
@@ -1416,7 +1540,7 @@
     }
 
     function renderList() {
-      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const query = normalizeText(document.getElementById('searchInput').value);
       document.getElementById('clearSearchBtn').classList.toggle('hidden', query.length === 0);
 
       const totalToShopAll = items.filter(i => i.status === 'to_buy' || i.status === 'in_cart').length;
@@ -1439,7 +1563,7 @@
       const storeItems = items.filter(i => i.store === currentStore);
       const filtered = storeItems.filter(item => {
         const matchesCat = currentFilter === 'all' || item.category === currentFilter;
-        const matchesSearch = item.name.toLowerCase().includes(query);
+        const matchesSearch = normalizeText(item.name).includes(query);
         return matchesCat && matchesSearch;
       });
 
@@ -1539,7 +1663,7 @@
           : 'border-2 border-laserBlue bg-navyMuted hover:border-laserElectric';
 
       return `
-        <div style="border-left:4px solid ${PEOPLE_COLORS[item.category] || '#162F6B'}" class="item-card flex items-center justify-between gap-2.5 p-3.5 rounded-2xl border ${isMissing ? 'bg-deepElevated gold-outline' : 'bg-deepCard border-deepBorder hover:border-laserBlue/70'}">
+        <div data-iid="${item.id}" style="border-left:4px solid ${PEOPLE_COLORS[item.category] || '#162F6B'}" class="item-card flex items-center justify-between gap-2.5 p-3.5 rounded-2xl border ${isMissing ? 'bg-deepElevated gold-outline' : 'bg-deepCard border-deepBorder hover:border-laserBlue/70'}">
           <div class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer" onclick="toggleHomeMissing(${item.id})">
             <div class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition ${iconBoxClass}">
               ${isMissing ? '<span class="material-symbols-rounded text-lg font-extrabold">add_shopping_cart</span>' : ''}
@@ -1555,6 +1679,7 @@
             </div>
           </div>
 
+          ${reorderControlsHtml(item)}
           <div class="flex items-center gap-1 shrink-0">
             <button onclick="openEditModal(${item.id})" aria-label="Editar" title="Editar" class="w-8 h-8 rounded-xl text-laserGlow hover:text-white hover:bg-navyBtn flex items-center justify-center transition">
               <span class="material-symbols-rounded text-lg">edit</span>
@@ -1584,7 +1709,7 @@
         : `<button onclick="openEditModal(${item.id})" class="px-2.5 py-1.5 rounded-xl bg-navyBtn hover:bg-navyBtnHover text-white font-bold text-xs laser-outline-subtle transition">+ Precio</button>`;
 
       return `
-        <div style="border-left:4px solid ${PEOPLE_COLORS[item.category] || '#162F6B'}" class="item-card flex items-center justify-between gap-2.5 p-3.5 rounded-2xl border ${isInCart ? 'bg-deepSurface/90 border-emeraldNeon/50 opacity-85' : 'bg-deepCard border-deepBorder hover:border-laserBlue'}">
+        <div data-iid="${item.id}" style="border-left:4px solid ${PEOPLE_COLORS[item.category] || '#162F6B'}" class="item-card flex items-center justify-between gap-2.5 p-3.5 rounded-2xl border ${isInCart ? 'bg-deepSurface/90 border-emeraldNeon/50 opacity-85' : 'bg-deepCard border-deepBorder hover:border-laserBlue'}">
           <div class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer" onclick="toggleShopCart(${item.id})">
             <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition ${isInCart ? 'bg-emeraldNeon text-voidBlack icon-glow-emerald' : 'border-2 border-laserBlue bg-navyMuted'}">
               ${isInCart ? '<span class="material-symbols-rounded text-base font-extrabold">check</span>' : ''}
@@ -1598,6 +1723,7 @@
             </div>
           </div>
 
+          ${reorderControlsHtml(item)}
           <div class="flex items-center gap-1 shrink-0">
             ${priceBadge}
             <button onclick="openEditModal(${item.id})" aria-label="Editar" title="Editar cantidad o precio" class="w-8 h-8 rounded-xl text-laserGlow hover:text-white hover:bg-navyBtn flex items-center justify-center transition">
@@ -2270,7 +2396,7 @@
             if (markMissing) existing.status = 'to_buy';
             updated++;
           } else {
-            items.unshift({ id: Date.now() + i, store: p.store, name: p.name.charAt(0).toUpperCase() + p.name.slice(1), qty: p.qty, unit: p.unit, category: p.category, price: p.price, status: markMissing ? 'to_buy' : 'in_home' });
+            items.push({ id: Date.now() + i, store: p.store, name: p.name.charAt(0).toUpperCase() + p.name.slice(1), qty: p.qty, unit: p.unit, category: p.category, price: p.price, status: markMissing ? 'to_buy' : 'in_home' });
             added++;
           }
         });
@@ -2441,6 +2567,18 @@
         return;
       }
 
+      if (!editingId) {
+        const clave = normalizeText(name);
+        const dup = items.find(i => i.store === store && normalizeText(i.name) === clave);
+        if (dup) {
+          if (dup.status === 'in_home') { dup.status = 'to_buy'; showToast('Ya existía "' + dup.name + '": lo puse en la lista'); }
+          else showToast('Ya está en la lista: ' + dup.name);
+          closeItemModal();
+          saveState();
+          return;
+        }
+      }
+
       if (editingId) {
         const item = items.find(i => i.id === editingId);
         if (item) {
@@ -2454,7 +2592,7 @@
         }
         showToast('Artículo actualizado');
       } else {
-        items.unshift({
+        items.push({
           id: Date.now(),
           store,
           name,
@@ -2894,7 +3032,7 @@
 
       if (newName.length > 1) {
         newName = newName.charAt(0).toUpperCase() + newName.slice(1);
-        items.unshift({
+        items.push({
           id: Date.now(),
           store,
           name: newName,
@@ -2936,13 +3074,13 @@
       } catch (e) {}
     }
 
-    // Los productos nuevos (sin orden) quedan arriba, respetando su posición en la lista
+    // Los productos nuevos (sin orden) quedan al final, respetando su posición en la lista
     function ponerOrden() {
       const con = items.filter(i => i.ord !== undefined).map(i => i.ord);
       if (!con.length) { items.forEach((i, n) => { i.ord = n; }); return; }
-      let min = Math.min(...con);
-      for (let n = items.length - 1; n >= 0; n--) {
-        if (items[n].ord === undefined) items[n].ord = --min;
+      let max = Math.max(...con);
+      for (let n = 0; n < items.length; n++) {
+        if (items[n].ord === undefined) items[n].ord = ++max;
       }
     }
 
